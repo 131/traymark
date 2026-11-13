@@ -1,0 +1,101 @@
+package main
+
+import (
+	"crypto/sha256"
+	_ "embed"
+	"fmt"
+	"path/filepath"
+	"strings"
+
+	"github.com/wailsapp/wails/v3/pkg/application"
+)
+
+//go:embed assets/icon.png
+var icon []byte
+
+type Tray struct {
+	app   *application.App
+	icon  *application.SystemTray
+	path  string
+	ready bool
+}
+
+func runTray(path string) error {
+	t := &Tray{path: path}
+	t.app = application.New(application.Options{
+		Name: "ttys-bookmarks",
+		Icon: icon,
+		SingleInstance: &application.SingleInstanceOptions{
+			UniqueID: fmt.Sprintf("131.ttys-bookmarks-%x", sha256.Sum256([]byte(path))),
+			OnSecondInstanceLaunch: func(application.SecondInstanceData) {
+				application.InvokeAsync(t.reload)
+			},
+		},
+		Windows: application.WindowsOptions{DisableQuitOnLastWindowClosed: true},
+		Linux:   application.LinuxOptions{DisableQuitOnLastWindowClosed: true},
+		Mac:     application.MacOptions{ActivationPolicy: application.ActivationPolicyAccessory},
+	})
+	t.icon = t.app.SystemTray.New().SetIcon(icon)
+	t.icon.SetTooltip("ttys-bookmarks")
+	t.icon.OnClick(t.icon.ShowMenu)
+	t.reload()
+	return t.app.Run()
+}
+
+// Replace the menu only after the entire file has passed validation.
+func (t *Tray) reload() {
+	config, err := LoadConfig(t.path)
+	if err != nil {
+		if !t.ready {
+			menu := t.app.Menu.New()
+			menu.Add("Configuration invalide").SetEnabled(false)
+			t.controls(menu)
+			t.icon.SetMenu(menu)
+		}
+		t.showError(fmt.Errorf("%s\n\n%w", t.path, err))
+		return
+	}
+	menu := t.app.Menu.New()
+	t.entries(menu, config.Menu)
+	menu.AddSeparator()
+	t.controls(menu)
+	t.icon.SetMenu(menu)
+	t.ready = true
+}
+
+func (t *Tray) entries(menu *application.Menu, entries []Entry) {
+	for _, entry := range entries {
+		switch {
+		case entry.Separator:
+			menu.AddSeparator()
+		case entry.Items != nil:
+			t.entries(menu.AddSubmenu(menuLabel(entry.Label)), entry.Items)
+		default:
+			menu.Add(menuLabel(entry.Label)).OnClick(func(*application.Context) {
+				if err := launch(entry, filepath.Dir(t.path)); err != nil {
+					t.showError(fmt.Errorf("%s: %w", entry.Label, err))
+				}
+			})
+		}
+	}
+}
+
+func (t *Tray) controls(menu *application.Menu) {
+	menu.Add("Modifier la configuration…").OnClick(func(*application.Context) {
+		if err := openTarget(t.path); err != nil {
+			t.showError(err)
+		}
+	})
+	menu.Add("Recharger").OnClick(func(*application.Context) { t.reload() })
+	menu.AddSeparator()
+	menu.Add("Quitter").OnClick(func(*application.Context) { t.app.Quit() })
+}
+
+func (t *Tray) showError(err error) {
+	// Startup errors are displayed once the native event loop is running.
+	application.InvokeAsync(func() {
+		t.app.Dialog.Error().SetTitle("ttys-bookmarks").SetMessage(err.Error()).Show()
+	})
+}
+
+func menuLabel(label string) string { return strings.ReplaceAll(label, "&", "&&") }

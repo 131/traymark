@@ -1,0 +1,18 @@
+# Copy beside the executable as .ttysrc.yaml for a portable setup.
+# Items appear in file order. Commands use an argument list, without a shell.
+menu:
+  - label: Serveurs
+    items:
+      - label: shell@example
+        run: [putty.exe, -ssh, shell@example.invalid]
+      - label: WinSCP
+        run: [WinSCP.exe, 'sftp://shell@example.invalid/']
+  - label: Outils
+    items:
+      - label: Bloc-notes
+        run: [notepad.exe]
+      - label: Dossier personnel
+        open: '${USERPROFILE}'
+  - separator: true
+  - label: Documentation
+    open: https://github.com/131/ttys-bookmarks

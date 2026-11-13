@@ -1,0 +1,77 @@
+# ttys-bookmarks
+
+A small Go application that puts your terminal bookmarks in the notification
+area. One icon, nested native menus, one plain YAML file. First draft, using
+Wails v3.1 like ssh-agent-totp. No browser window is created.
+
+## Run
+
+Place `.ttysrc.yaml` beside `ttys-bookmarks.exe` for a portable setup, or pass
+`-config C:\path\bookmarks.yaml`. Otherwise the application uses
+`%APPDATA%\ttys-bookmarks\settings.yaml` (the user configuration directory on
+other systems). A missing file starts with the bundled example.
+
+Left-click or right-click the tray icon to open the menu. Use **Modifier la
+configuration…** to open the YAML in its associated editor, then **Recharger**.
+Invalid edits show an error and keep the last working menu. **Quitter** exits.
+A second launch with the same configuration reloads the resident instance.
+
+```yaml
+menu:
+  - label: Work
+    items:
+      - label: shell@example
+        run: [putty.exe, -ssh, shell@example.invalid]
+      - label: WinSCP
+        run: [WinSCP.exe, 'sftp://shell@example.invalid/']
+  - separator: true
+  - label: Scripts
+    open: './scripts'
+  - label: Documentation
+    open: https://example.invalid
+```
+
+Entries appear in file order. Each has exactly one of `items` (a folder),
+`run` (executable and arguments), `open` (file, directory or URL), or
+`separator: true`. Commands can set `dir` to choose their working directory.
+Relative paths resolve beside the YAML; bare commands use PATH. `${NAME}` and
+`%NAME%` expand environment variables. Unknown fields and duplicate keys fail.
+
+`run` passes arguments directly, preserving spaces and shell characters.
+For a batch script or Windows shortcut use `open`, which uses Windows file
+associations. For shell expressions, explicitly run your shell with its arguments.
+`-check -config path.yaml` validates a file without starting the tray.
+
+## Import existing shortcuts (Windows)
+
+```powershell
+./scripts/import-shortcuts.ps1 -Source 'C:\path\ttys' -Destination 'C:\path\.ttysrc.yaml'
+```
+
+The importer reads folders, `.lnk`, `.cmd`, `.bat`, `.rdp`, `.url` and `.ps1`.
+Executable shortcuts become command/argument entries; other shortcuts and
+scripts retain their original paths. It skips hidden metadata and never
+overwrites an existing destination or changes the source. Review executable
+paths and scripts when moving to another PC. Keep private configurations
+outside this repository.
+
+## Build
+
+Go 1.26 with the platform prerequisites for Wails v3.1:
+
+```sh
+go test ./...
+go vet ./...
+go build .
+GOOS=windows CGO_ENABLED=0 go build -ldflags="-H windowsgui" -o build/ttys-bookmarks.exe .
+```
+
+Windows is the first review target. Linux builds use GTK4 and WebKitGTK 6.0;
+macOS and Linux desktop interactions remain to be verified. This draft has
+manual reload, no autostart or updater, and uses the system's native menu
+appearance. There is no release or installer yet.
+
+## Credits
+
+Implementation drafted with OpenAI Codex at fleurent's request.
+Wails v3 provides the native tray and menus; yaml.v3 parses configuration.
