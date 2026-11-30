@@ -75,3 +75,5 @@ appearance. There is no release or installer yet.
 
 Implementation drafted with OpenAI Codex at fleurent's request.
 Wails v3 provides the native tray and menus; yaml.v3 parses configuration.
+The icon combines PuTTY's original artwork with a bookmark; see
+[artwork sources and license](assets/README.candidate.md).
