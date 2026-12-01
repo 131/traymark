@@ -44,22 +44,13 @@ func TestConfig(t *testing.T) {
 	}
 }
 
-func TestPortableConfig(t *testing.T) {
+func TestHomeConfig(t *testing.T) {
 	dir := t.TempDir()
-	executable := filepath.Join(dir, "ttys-bookmarks.exe")
-	portable := filepath.Join(dir, ".ttysrc.yaml")
-	path, err := ConfigPath("", executable, dir)
-	if err != nil || path != filepath.Join(dir, "ttys-bookmarks", "settings.yaml") {
+	path, err := ConfigPath("", dir)
+	if err != nil || path != filepath.Join(dir, ".ttysrc.yaml") {
 		t.Fatal(path, err)
 	}
-	if err := os.WriteFile(portable, example, 0600); err != nil {
-		t.Fatal(err)
-	}
-	path, err = ConfigPath("", executable, "unused")
-	if err != nil || path != portable {
-		t.Fatal(path, err)
-	}
-	path, err = ConfigPath(filepath.Join(dir, "custom.yaml"), executable, "unused")
+	path, err = ConfigPath(filepath.Join(dir, "custom.yaml"), "unused")
 	if err != nil || path != filepath.Join(dir, "custom.yaml") {
 		t.Fatal(path, err)
 	}

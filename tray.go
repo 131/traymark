@@ -14,16 +14,17 @@ import (
 var icon []byte
 
 type Tray struct {
-	app   *application.App
-	icon  *application.SystemTray
-	path  string
-	ready bool
+	app    *application.App
+	icon   *application.SystemTray
+	path   string
+	ready  bool
+	images map[string][]byte
 }
 
 func runTray(path string) error {
 	t := &Tray{path: path}
 	t.app = application.New(application.Options{
-		Name: "ttys-bookmarks",
+		Name: "ttytray",
 		Icon: icon,
 		SingleInstance: &application.SingleInstanceOptions{
 			UniqueID: fmt.Sprintf("131.ttys-bookmarks-%x", sha256.Sum256([]byte(path))),
@@ -36,7 +37,7 @@ func runTray(path string) error {
 		Mac:     application.MacOptions{ActivationPolicy: application.ActivationPolicyAccessory},
 	})
 	t.icon = t.app.SystemTray.New().SetIcon(icon)
-	t.icon.SetTooltip("ttys-bookmarks")
+	t.icon.SetTooltip("ttytray")
 	t.icon.OnClick(t.icon.ShowMenu)
 	t.reload()
 	return t.app.Run()
@@ -56,6 +57,7 @@ func (t *Tray) reload() {
 		return
 	}
 	menu := t.app.Menu.New()
+	t.images = make(map[string][]byte)
 	t.entries(menu, config.Menu)
 	menu.AddSeparator()
 	t.controls(menu)
@@ -69,9 +71,13 @@ func (t *Tray) entries(menu *application.Menu, entries []Entry) {
 		case entry.Separator:
 			menu.AddSeparator()
 		case entry.Items != nil:
-			t.entries(menu.AddSubmenu(menuLabel(entry.Label)), entry.Items)
+			submenu := t.app.Menu.New()
+			item := application.NewSubmenu(menuLabel(entry.Label), submenu)
+			item.SetBitmap(t.entryIcon(entry))
+			menu.Append(application.NewMenuFromItems(item))
+			t.entries(submenu, entry.Items)
 		default:
-			menu.Add(menuLabel(entry.Label)).OnClick(func(*application.Context) {
+			menu.Add(menuLabel(entry.Label)).SetBitmap(t.entryIcon(entry)).OnClick(func(*application.Context) {
 				if err := launch(entry, filepath.Dir(t.path)); err != nil {
 					t.showError(fmt.Errorf("%s: %w", entry.Label, err))
 				}
@@ -81,20 +87,20 @@ func (t *Tray) entries(menu *application.Menu, entries []Entry) {
 }
 
 func (t *Tray) controls(menu *application.Menu) {
-	menu.Add("Modifier la configuration…").OnClick(func(*application.Context) {
+	menu.Add("Modifier la configuration…").SetBitmap(catalogueIcon("settings")).OnClick(func(*application.Context) {
 		if err := openTarget(t.path); err != nil {
 			t.showError(err)
 		}
 	})
-	menu.Add("Recharger").OnClick(func(*application.Context) { t.reload() })
+	menu.Add("Recharger").SetBitmap(catalogueIcon("reload")).OnClick(func(*application.Context) { t.reload() })
 	menu.AddSeparator()
-	menu.Add("Quitter").OnClick(func(*application.Context) { t.app.Quit() })
+	menu.Add("Quitter").SetBitmap(catalogueIcon("quit")).OnClick(func(*application.Context) { t.app.Quit() })
 }
 
 func (t *Tray) showError(err error) {
 	// Startup errors are displayed once the native event loop is running.
 	application.InvokeAsync(func() {
-		t.app.Dialog.Error().SetTitle("ttys-bookmarks").SetMessage(err.Error()).Show()
+		t.app.Dialog.Error().SetTitle("ttytray").SetMessage(err.Error()).Show()
 	})
 }
 

@@ -6,10 +6,10 @@ Wails v3.1 like ssh-agent-totp. No browser window is created.
 
 ## Run
 
-Place `.ttysrc.yaml` beside `ttys-bookmarks.exe` for a portable setup, or pass
-`-config C:\path\bookmarks.yaml`. Otherwise the application uses
-`%APPDATA%\ttys-bookmarks\settings.yaml` (the user configuration directory on
-other systems). A missing file starts with the bundled example.
+Run `D:\apps\bundle\bin\ttytray.exe`. The application reads
+`%USERPROFILE%\.ttysrc.yaml` (`~/.ttysrc.yaml` on other systems).
+Use `-config C:\path\bookmarks.yaml` to select another file. A missing file
+starts with the bundled example.
 
 Left-click or right-click the tray icon to open the menu. Use **Modifier la
 configuration…** to open the YAML in its associated editor, then **Recharger**.
@@ -37,6 +37,12 @@ Entries appear in file order. Each has exactly one of `items` (a folder),
 Relative paths resolve beside the YAML; bare commands use PATH. `${NAME}` and
 `%NAME%` expand environment variables. Unknown fields and duplicate keys fail.
 
+Each menu entry has an icon. On Windows the application looks up commands on
+PATH and reads the executable's native icon; files and shortcuts use their shell
+icons. A small embedded catalogue supplies folders and fallbacks. Set `icon`
+on an entry to force a catalogue icon: `folder`, `putty`, `terminal`, `script`,
+`web`, `file`, `settings`, `reload`, or `quit`. Recharger refreshes the icon cache.
+
 `run` passes arguments directly, preserving spaces and shell characters.
 For a batch script or Windows shortcut use `open`, which uses Windows file
 associations. For shell expressions, explicitly run your shell with its arguments.
@@ -63,7 +69,7 @@ Go 1.26 with the platform prerequisites for Wails v3.1:
 go test ./...
 go vet ./...
 go build .
-GOOS=windows CGO_ENABLED=0 go build -ldflags="-H windowsgui" -o build/ttys-bookmarks.exe .
+GOOS=windows CGO_ENABLED=0 go build -ldflags="-H windowsgui" -o build/ttytray.exe .
 ```
 
 Windows is the first review target. Linux builds use GTK4 and WebKitGTK 6.0;

@@ -1,9 +1,10 @@
-# Copy beside the executable as .ttysrc.yaml for a portable setup.
+# Save as %USERPROFILE%\.ttysrc.yaml (or ~/.ttysrc.yaml).
 # Items appear in file order. Commands use an argument list, without a shell.
 menu:
   - label: Serveurs
     items:
       - label: shell@example
+        # Icons come from the executable; icon: terminal forces a catalogue icon.
         run: [putty.exe, -ssh, shell@example.invalid]
       - label: WinSCP
         run: [WinSCP.exe, 'sftp://shell@example.invalid/']

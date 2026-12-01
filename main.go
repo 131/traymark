@@ -15,15 +15,11 @@ func main() {
 	rc := flag.String("config", "", "YAML configuration path")
 	check := flag.Bool("check", false, "validate configuration and exit")
 	flag.Parse()
-	executable, err := os.Executable()
+	home, err := os.UserHomeDir()
 	if err != nil {
 		fail(err)
 	}
-	userConfig, err := os.UserConfigDir()
-	if err != nil {
-		fail(err)
-	}
-	path, err := ConfigPath(*rc, executable, userConfig)
+	path, err := ConfigPath(*rc, home)
 	if err != nil {
 		fail(err)
 	}

@@ -19,6 +19,7 @@ type Config struct {
 // An entry is a folder, a command, a file/URL, or a separator.
 type Entry struct {
 	Label     string   `yaml:"label,omitempty"`
+	Icon      string   `yaml:"icon,omitempty"`
 	Items     []Entry  `yaml:"items,omitempty"`
 	Run       []string `yaml:"run,omitempty"`
 	Open      string   `yaml:"open,omitempty"`
@@ -67,13 +68,16 @@ func validateEntries(entries []Entry, parent string) error {
 			return fmt.Errorf("%s: choose exactly one of items, run, open, separator", path)
 		}
 		if entry.Separator {
-			if entry.Label != "" || entry.Dir != "" {
-				return fmt.Errorf("%s: separator cannot have label or dir", path)
+			if entry.Label != "" || entry.Dir != "" || entry.Icon != "" {
+				return fmt.Errorf("%s: separator cannot have label, dir or icon", path)
 			}
 			continue
 		}
 		if strings.TrimSpace(entry.Label) == "" {
 			return fmt.Errorf("%s: label is required", path)
+		}
+		if entry.Icon != "" && !knownIcon(entry.Icon) {
+			return fmt.Errorf("%s: unknown catalogue icon %q", path, entry.Icon)
 		}
 		if entry.Dir != "" && entry.Run == nil {
 			return fmt.Errorf("%s: dir requires run", path)
@@ -93,15 +97,9 @@ func validateEntries(entries []Entry, parent string) error {
 	return nil
 }
 
-func ConfigPath(explicit, executable, userConfig string) (string, error) {
+func ConfigPath(explicit, home string) (string, error) {
 	if explicit != "" {
 		return filepath.Abs(explicit)
 	}
-	portable := filepath.Join(filepath.Dir(executable), ".ttysrc.yaml")
-	if _, err := os.Stat(portable); err == nil {
-		return portable, nil
-	} else if !errors.Is(err, os.ErrNotExist) {
-		return "", err
-	}
-	return filepath.Join(userConfig, "ttys-bookmarks", "settings.yaml"), nil
+	return filepath.Join(home, ".ttysrc.yaml"), nil
 }
