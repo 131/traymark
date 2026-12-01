@@ -65,7 +65,7 @@ func (t *Tray) editMessage(hwnd uintptr, message uint32, wParam, lParam uintptr)
 			break
 		}
 		t.editor.context = true
-		action := itemContextMenu(hwnd, entry)
+		action := itemContextMenu(hwnd)
 		t.editor.context = false
 		if action != "" {
 			t.editor.pending = &editRequest{Path: path, Action: action, Data: t.editor.data}
@@ -90,16 +90,12 @@ func (t *Tray) editMessage(hwnd uintptr, message uint32, wParam, lParam uintptr)
 	return 0, false
 }
 
-func itemContextMenu(hwnd uintptr, entry Entry) string {
+func itemContextMenu(hwnd uintptr) string {
 	menu := w32.CreatePopupMenu()
 	defer w32.DestroyMenu(w32.HMENU(menu))
-	labels := []string{"Renommer…", "Changer la cible…", "Nouveau dossier…", "Nouvel élément…"}
+	labels := []string{"Propriétés…", "Nouveau dossier…", "Nouvel élément…"}
 	for i, label := range labels {
-		flags := uint32(0)
-		if i == 1 && entry.Items != nil {
-			flags = w32.MF_GRAYED
-		}
-		w32.AppendMenu(w32.HMENU(menu), flags, uintptr(i+1), w32.MustStringToUTF16Ptr(label))
+		w32.AppendMenu(w32.HMENU(menu), 0, uintptr(i+1), w32.MustStringToUTF16Ptr(label))
 	}
 	x, y, ok := w32.GetCursorPos()
 	if !ok {
@@ -107,10 +103,10 @@ func itemContextMenu(hwnd uintptr, entry Entry) string {
 	}
 	// RECURSE permits a context menu while the parent launch menu is tracking.
 	choice, _, _ := trackContext.Call(uintptr(menu), 0x100|0x80|0x2|0x1, uintptr(x), uintptr(y), hwnd, 0)
-	if choice < 1 || choice > 4 {
+	if choice < 1 || choice > 3 {
 		return ""
 	}
-	return []string{"rename", "target", "folder", "item"}[choice-1]
+	return []string{"properties", "folder", "item"}[choice-1]
 }
 
 func argumentText(args []string) string {
@@ -131,18 +127,16 @@ func (t *Tray) editEntry(request editRequest) {
 		t.showError(err)
 		return
 	}
-	title := map[string]string{"rename": "Renommer", "target": "Changer la cible", "folder": "Nouveau dossier", "item": "Nouvel élément"}[request.Action]
-	var fields []dialogField
-	if request.Action != "target" {
-		label := ""
-		if request.Action == "rename" {
-			label = entry.Label
-		}
-		fields = append(fields, dialogField{Key: "label", Label: "Nom", Value: label})
+	title := map[string]string{"properties": "Propriétés", "folder": "Nouveau dossier", "item": "Nouvel élément"}[request.Action]
+	label := ""
+	if request.Action == "properties" {
+		label = entry.Label
 	}
-	if request.Action == "item" || request.Action == "target" {
+	fields := []dialogField{{Key: "label", Label: "Nom", Value: label}}
+	hasTarget := request.Action == "item" || (request.Action == "properties" && entry.Items == nil)
+	if hasTarget {
 		kind, target, args, dir := "Commande", "", "", ""
-		if request.Action == "target" {
+		if request.Action == "properties" {
 			if entry.Run != nil {
 				target, args, dir = entry.Run[0], argumentText(entry.Run[1:]), entry.Dir
 			} else {
@@ -158,7 +152,7 @@ func (t *Tray) editEntry(request editRequest) {
 	}
 	changed, err := showNativeForm(title, fields, func(values map[string]string) error {
 		edit := editValues{Label: values["label"]}
-		if request.Action == "target" || request.Action == "item" {
+		if hasTarget {
 			if values["type"] == "Commande" {
 				args, err := windows.DecomposeCommandLine("ttytray " + values["args"])
 				if err != nil {

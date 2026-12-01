@@ -22,7 +22,7 @@ menu:
 `)
 
 func TestEditEntry(t *testing.T) {
-	for _, action := range []string{"rename", "target", "folder", "item"} {
+	for _, action := range []string{"properties", "folder", "item"} {
 		t.Run(action, func(t *testing.T) {
 			values := editValues{Label: "New name", Run: []string{"new.exe", "with spaces", "a&b"}, Dir: "./work"}
 			result, err := editedConfig(editRequest{Path: []int{0, 0}, Action: action, Data: editFixture}, values)
@@ -40,10 +40,7 @@ func TestEditEntry(t *testing.T) {
 				t.Fatal("unrelated entry changed")
 			}
 			selected := config.Menu[0].Items[0]
-			if action == "rename" && (selected.Label != "New name" || selected.Run[3] != "example.invalid") {
-				t.Fatal(selected)
-			}
-			if action == "target" && (selected.Run[1] != "with spaces" || selected.Dir != "./work" || selected.Icon != "terminal") {
+			if action == "properties" && (selected.Label != "New name" || selected.Run[1] != "with spaces" || selected.Dir != "./work" || selected.Icon != "terminal") {
 				t.Fatal(selected)
 			}
 			if action == "folder" || action == "item" {
@@ -56,6 +53,18 @@ func TestEditEntry(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestFolderPropertiesPreserveChildren(t *testing.T) {
+	data, err := editedConfig(editRequest{Path: []int{0}, Action: "properties", Data: editFixture}, editValues{Label: "Renamed folder"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	config, _ := ParseConfig(data)
+	folder := config.Menu[0]
+	if folder.Label != "Renamed folder" || len(folder.Items) != 2 || folder.Items[0].Run[3] != "example.invalid" || folder.Items[1].Label != "Untouched" {
+		t.Fatal(folder)
 	}
 }
 
@@ -83,8 +92,8 @@ func TestEditSavePreservesExternalChanges(t *testing.T) {
 	if err := os.WriteFile(path, editFixture, 0600); err != nil {
 		t.Fatal(err)
 	}
-	request := editRequest{Path: []int{0, 0}, Action: "rename", Data: editFixture}
-	if err := saveEdit(path, request, editValues{Label: "Saved"}); err != nil {
+	request := editRequest{Path: []int{0, 0}, Action: "properties", Data: editFixture}
+	if err := saveEdit(path, request, editValues{Label: "Saved", Open: "./saved.txt"}); err != nil {
 		t.Fatal(err)
 	}
 	backup, _ := os.ReadFile(path + ".bak")
@@ -92,7 +101,7 @@ func TestEditSavePreservesExternalChanges(t *testing.T) {
 		t.Fatal("backup differs from original")
 	}
 	saved, _ := os.ReadFile(path)
-	if err := saveEdit(path, request, editValues{Label: "Stale"}); err == nil {
+	if err := saveEdit(path, request, editValues{Label: "Stale", Open: "./stale.txt"}); err == nil {
 		t.Fatal("stale edit accepted")
 	}
 	after, _ := os.ReadFile(path)
@@ -100,7 +109,7 @@ func TestEditSavePreservesExternalChanges(t *testing.T) {
 		t.Fatal("external change overwritten")
 	}
 	request.Data = saved
-	if err := saveEdit(path, request, editValues{Label: ""}); err == nil {
+	if err := saveEdit(path, request, editValues{Label: "", Open: "./saved.txt"}); err == nil {
 		t.Fatal("invalid label accepted")
 	}
 	after, _ = os.ReadFile(path)
@@ -112,7 +121,7 @@ func TestEditSavePreservesExternalChanges(t *testing.T) {
 func TestEditAliasRejected(t *testing.T) {
 	data := []byte("menu:\n  - &shared {label: Shared, open: ./test}\n  - *shared\n")
 	for _, path := range [][]int{{0}, {1}} {
-		_, err := editedConfig(editRequest{Path: path, Action: "rename", Data: data}, editValues{Label: "Renamed"})
+		_, err := editedConfig(editRequest{Path: path, Action: "properties", Data: data}, editValues{Label: "Renamed"})
 		if err == nil || !strings.Contains(err.Error(), "alias") {
 			t.Fatal(err)
 		}

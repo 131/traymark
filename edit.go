@@ -111,13 +111,11 @@ func editedConfig(request editRequest, values editValues) ([]byte, error) {
 		}
 	}
 	switch request.Action {
-	case "rename":
+	case "properties":
 		setMappingValue(selected, "label", values.Label)
-	case "target":
-		if entry.Items != nil {
-			return nil, errors.New("Un dossier n'a pas de cible.")
+		if entry.Items == nil {
+			setTarget(selected, values)
 		}
-		setTarget(selected, values)
 	case "folder", "item":
 		if entry.Items != nil {
 			sequence = mappingValue(selected, "items")
