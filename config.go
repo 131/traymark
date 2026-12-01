@@ -46,8 +46,8 @@ func ParseConfig(data []byte) (*Config, error) {
 	if err := decoder.Decode(&extra); !errors.Is(err, io.EOF) {
 		return nil, errors.New("expected one YAML document")
 	}
-	if len(config.Menu) == 0 {
-		return nil, errors.New("menu must contain at least one entry")
+	if config.Menu == nil {
+		return nil, errors.New("menu must be a list")
 	}
 	if err := validateEntries(config.Menu, "menu"); err != nil {
 		return nil, err

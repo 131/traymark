@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -93,7 +94,7 @@ func (t *Tray) editMessage(hwnd uintptr, message uint32, wParam, lParam uintptr)
 func itemContextMenu(hwnd uintptr) string {
 	menu := w32.CreatePopupMenu()
 	defer w32.DestroyMenu(w32.HMENU(menu))
-	labels := []string{"Propriétés…", "Nouveau dossier…", "Nouvel élément…"}
+	labels := []string{"Propriétés…", "Nouveau dossier…", "Nouvel élément…", "Supprimer…"}
 	for i, label := range labels {
 		w32.AppendMenu(w32.HMENU(menu), 0, uintptr(i+1), w32.MustStringToUTF16Ptr(label))
 	}
@@ -103,10 +104,10 @@ func itemContextMenu(hwnd uintptr) string {
 	}
 	// RECURSE permits a context menu while the parent launch menu is tracking.
 	choice, _, _ := trackContext.Call(uintptr(menu), 0x100|0x80|0x2|0x1, uintptr(x), uintptr(y), hwnd, 0)
-	if choice < 1 || choice > 3 {
+	if choice < 1 || choice > 4 {
 		return ""
 	}
-	return []string{"properties", "folder", "item"}[choice-1]
+	return []string{"properties", "folder", "item", "delete"}[choice-1]
 }
 
 func argumentText(args []string) string {
@@ -125,6 +126,25 @@ func (t *Tray) editEntry(request editRequest) {
 	entry, err := entryAt(config, request.Path)
 	if err != nil {
 		t.showError(err)
+		return
+	}
+	if request.Action == "delete" {
+		message := fmt.Sprintf("Supprimer « %s » du menu ?", entry.Label)
+		if entry.Items != nil {
+			message += "\nLe dossier et toutes ses entrées seront supprimés du menu."
+		}
+		answer, err := windows.MessageBox(0, w32.MustStringToUTF16Ptr(message), w32.MustStringToUTF16Ptr("Supprimer"), windows.MB_YESNO|windows.MB_ICONQUESTION|windows.MB_DEFBUTTON2)
+		if err != nil {
+			t.showError(err)
+			return
+		}
+		if answer == 6 { // IDYES
+			if err := saveEdit(t.path, request, editValues{}); err != nil {
+				t.showError(err)
+			} else {
+				t.reload()
+			}
+		}
 		return
 	}
 	title := map[string]string{"properties": "Propriétés", "folder": "Nouveau dossier", "item": "Nouvel élément"}[request.Action]
