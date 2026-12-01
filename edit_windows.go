@@ -38,6 +38,9 @@ func nativeMenuPath(root, wanted uintptr) ([]int, bool) {
 }
 
 func (t *Tray) editMessage(hwnd uintptr, message uint32, wParam, lParam uintptr) (uintptr, bool) {
+	if result, handled := t.dragMessage(hwnd, message, wParam, lParam); handled {
+		return result, true
+	}
 	switch message {
 	case 0x117: // WM_INITMENUPOPUP: remember the YAML snapshot for this menu tree.
 		if !t.editor.context && t.editor.root == 0 {

@@ -25,6 +25,13 @@ Saving updates the menu immediately and keeps the previous YAML in
 was edited separately after opening the menu, saving is refused: reload first.
 Cancel leaves the file untouched. Direct item editing is Windows-only.
 
+**Drag and drop inside the Windows menu** to reorder items or move them between
+folders. The blue line marks an insertion point; dropping in the middle of a
+folder moves the entry into it. Hover over a folder to reach its submenu.
+Folders move with all their contents. Escape or dropping outside the menu
+cancels. Dragging never launches a command. Changes are saved to the same YAML
+with the same backup and protection against concurrent edits.
+
 ```yaml
 menu:
   - label: Work

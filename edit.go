@@ -21,6 +21,9 @@ type menuEditor struct {
 	context bool
 	data    []byte
 	pending *editRequest
+	drag    *menuDrag
+	move    *moveRequest
+	reopen  *styledMenu
 }
 
 type editValues struct {
@@ -130,6 +133,9 @@ func editedConfig(request editRequest, values editValues) ([]byte, error) {
 			setTarget(created, values)
 		}
 		sequence.Content = append(sequence.Content, created)
+		if len(sequence.Content) == 1 {
+			sequence.Style &^= yaml.FlowStyle
+		}
 	default:
 		return nil, errors.New("Action inconnue.")
 	}
@@ -166,18 +172,25 @@ func saveEdit(path string, request editRequest, values editValues) error {
 	if err != nil {
 		return err
 	}
+	return writeConfig(path, request.Data, updated)
+}
+
+func writeConfig(path string, original, updated []byte) error {
 	checkCurrent := func() error {
 		current, err := os.ReadFile(path)
 		if err != nil {
 			return err
 		}
-		if !bytes.Equal(current, request.Data) {
+		if !bytes.Equal(current, original) {
 			return errors.New("Le YAML a changé depuis l'ouverture du menu. Rechargez-le avant de modifier cette entrée.")
 		}
 		return nil
 	}
 	if err := checkCurrent(); err != nil {
 		return err
+	}
+	if bytes.Equal(original, updated) {
+		return nil
 	}
 	info, err := os.Stat(path)
 	if err != nil {
@@ -203,7 +216,7 @@ func saveEdit(path string, request editRequest, values editValues) error {
 	if err := checkCurrent(); err != nil {
 		return err
 	}
-	if err := os.WriteFile(path+".bak", request.Data, info.Mode().Perm()); err != nil {
+	if err := os.WriteFile(path+".bak", original, info.Mode().Perm()); err != nil {
 		return fmt.Errorf("Sauvegarde : %w", err)
 	}
 	return os.Rename(temporary.Name(), path)
