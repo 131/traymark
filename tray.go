@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	_ "embed"
 	"fmt"
+	"os"
 	"path/filepath"
 	"strings"
 
@@ -19,6 +20,8 @@ type Tray struct {
 	path   string
 	ready  bool
 	images map[string][]byte
+	data   []byte
+	editor menuEditor
 }
 
 func runTray(path string) error {
@@ -32,7 +35,7 @@ func runTray(path string) error {
 				application.InvokeAsync(t.reload)
 			},
 		},
-		Windows: application.WindowsOptions{DisableQuitOnLastWindowClosed: true},
+		Windows: editorWindowsOptions(t),
 		Linux:   application.LinuxOptions{DisableQuitOnLastWindowClosed: true},
 		Mac:     application.MacOptions{ActivationPolicy: application.ActivationPolicyAccessory},
 	})
@@ -45,7 +48,11 @@ func runTray(path string) error {
 
 // Replace the menu only after the entire file has passed validation.
 func (t *Tray) reload() {
-	config, err := LoadConfig(t.path)
+	data, err := os.ReadFile(t.path)
+	var config *Config
+	if err == nil {
+		config, err = ParseConfig(data)
+	}
 	if err != nil {
 		if !t.ready {
 			menu := t.app.Menu.New()
@@ -62,6 +69,7 @@ func (t *Tray) reload() {
 	menu.AddSeparator()
 	t.controls(menu)
 	t.icon.SetMenu(menu)
+	t.data = data
 	t.ready = true
 }
 

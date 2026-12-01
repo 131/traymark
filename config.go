@@ -86,9 +86,6 @@ func validateEntries(entries []Entry, parent string) error {
 			return fmt.Errorf("%s: run requires an executable", path)
 		}
 		if entry.Items != nil {
-			if len(entry.Items) == 0 {
-				return fmt.Errorf("%s: folder is empty", path)
-			}
 			if err := validateEntries(entry.Items, path+".items"); err != nil {
 				return err
 			}

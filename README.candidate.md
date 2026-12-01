@@ -16,6 +16,15 @@ configuration…** to open the YAML in its associated editor, then **Recharger**
 Invalid edits show an error and keep the last working menu. **Quitter** exits.
 A second launch with the same configuration reloads the resident instance.
 
+On Windows, **right-click an individual menu entry** to rename it, change its
+target, or create a folder or item. A folder receives new entries inside it;
+an item creates siblings in its parent folder. Empty folders are supported.
+The compact native form edits a command and its arguments, or a file/URL.
+Saving updates the menu immediately and keeps the previous YAML in
+`.ttysrc.yaml.bak`. Unrelated entries and comments are preserved. If the file
+was edited separately after opening the menu, saving is refused: reload first.
+Cancel leaves the file untouched. Direct item editing is Windows-only.
+
 ```yaml
 menu:
   - label: Work

@@ -14,7 +14,6 @@ func TestConfig(t *testing.T) {
 		"typo":                  "menu: [{label: Test, runs: [test]}]",
 		"two actions":           "menu: [{label: Test, run: [test], open: file}]",
 		"empty executable":      "menu: [{label: Test, run: []}]",
-		"empty folder":          "menu: [{label: Test, items: []}]",
 		"empty label":           "menu: [{open: file}]",
 		"separator with action": "menu: [{separator: true, open: file}]",
 		"dir without command":   "menu: [{label: Test, open: file, dir: test}]",
