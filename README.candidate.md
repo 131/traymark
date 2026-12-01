@@ -18,9 +18,10 @@ A second launch with the same configuration reloads the resident instance.
 
 On Windows, **right-click an individual menu entry** and choose **Propriétés…**
 to edit its name and target together. Folder properties edit the name only.
-The same context menu can create a folder or item, or **Supprimer…** an entry
-after confirmation. Deleting a folder removes its menu contents; target files
-are untouched. An empty root menu is valid. A folder receives new entries inside it;
+The same context menu can create a folder or item, or **Supprimer** an entry
+immediately. The refreshed menu reopens after deletion. Deleting a folder removes
+its menu contents; target files are untouched. An empty root menu is valid.
+A folder receives new entries inside it;
 an item creates siblings in its parent folder. Empty folders are supported.
 The compact native form edits a command and its arguments, or a file/URL.
 Saving updates the menu immediately and keeps the previous YAML in
