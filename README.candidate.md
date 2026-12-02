@@ -16,13 +16,14 @@ configuration…** to open the YAML in its associated editor, then **Recharger**
 Invalid edits show an error and keep the last working menu. **Quitter** exits.
 A second launch with the same configuration reloads the resident instance.
 
-On Windows, **right-click an individual menu entry** and choose **Propriétés…**
-to edit its name and target together. Folder properties edit the name only.
-The same context menu can create a folder or item, or **Supprimer** an entry
-immediately. The refreshed menu reopens after deletion. Deleting a folder removes
-its menu contents; target files are untouched. An empty root menu is valid.
-A folder receives new entries inside it;
-an item creates siblings in its parent folder. Empty folders are supported.
+On Windows, **right-click an individual menu entry**. The context menu starts
+with **Nouveau dossier…** and **Nouvel élément…**, then a separator,
+**Renommer…** and **Supprimer**, then a separator and **Propriétés…** at the bottom.
+Properties edits the name and target together; folder properties edits the name
+only. Rename edits just the name. Delete removes the entry immediately and
+reopens the refreshed menu. Deleting a folder removes its menu contents; target
+files are untouched. An empty root menu is valid. A folder receives new entries
+inside it; an item creates siblings in its parent folder. Empty folders are supported.
 The compact native form edits a command and its arguments, or a file/URL.
 Saving updates the menu immediately and keeps the previous YAML in
 `.ttysrc.yaml.bak`. Unrelated entries and comments are preserved. If the file
@@ -64,6 +65,8 @@ on an entry to force a catalogue icon: `folder`, `putty`, `terminal`, `script`,
 `web`, `file`, `settings`, `reload`, or `quit`. Recharger refreshes the icon cache.
 
 `run` passes arguments directly, preserving spaces and shell characters.
+On Windows, console programs receive their own interactive console with working
+stdin, stdout and stderr; GUI programs keep their normal window behaviour.
 For a batch script or Windows shortcut use `open`, which uses Windows file
 associations. For shell expressions, explicitly run your shell with its arguments.
 `-check -config path.yaml` validates a file without starting the tray.

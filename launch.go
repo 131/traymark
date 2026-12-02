@@ -2,7 +2,6 @@ package main
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -46,16 +45,9 @@ func launch(entry Entry, base string) error {
 	if strings.ContainsAny(command, `/\`) && !filepath.IsAbs(command) {
 		command = relativeTo(base, command)
 	}
-	cmd := exec.Command(command, args[1:]...)
-	cmd.Dir = base
+	dir := base
 	if entry.Dir != "" {
-		cmd.Dir = relativeTo(base, entry.Dir)
+		dir = relativeTo(base, entry.Dir)
 	}
-	prepareCommand(cmd)
-	if err := cmd.Start(); err != nil {
-		return err
-	}
-	// Reap children without holding the tray open for a whole SSH session.
-	go func() { _ = cmd.Wait() }()
-	return nil
+	return startCommand(command, args[1:], dir)
 }

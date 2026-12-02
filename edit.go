@@ -111,6 +111,8 @@ func editedConfig(request editRequest, values editValues) ([]byte, error) {
 		}
 	}
 	switch request.Action {
+	case "rename":
+		setMappingValue(selected, "label", values.Label)
 	case "delete":
 		index := request.Path[len(request.Path)-1]
 		sequence.Content = append(sequence.Content[:index], sequence.Content[index+1:]...)

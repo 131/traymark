@@ -7,17 +7,20 @@ import (
 	"runtime"
 )
 
-func prepareCommand(cmd *exec.Cmd) {}
+func startCommand(command string, args []string, dir string) error {
+	cmd := exec.Command(command, args...)
+	cmd.Dir = dir
+	if err := cmd.Start(); err != nil {
+		return err
+	}
+	go func() { _ = cmd.Wait() }()
+	return nil
+}
 
 func openTarget(target string) error {
 	program := "xdg-open"
 	if runtime.GOOS == "darwin" {
 		program = "open"
 	}
-	cmd := exec.Command(program, target)
-	if err := cmd.Start(); err != nil {
-		return err
-	}
-	go func() { _ = cmd.Wait() }()
-	return nil
+	return startCommand(program, []string{target}, "")
 }

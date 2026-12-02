@@ -23,7 +23,7 @@ menu:
 `)
 
 func TestEditEntry(t *testing.T) {
-	for _, action := range []string{"properties", "folder", "item"} {
+	for _, action := range []string{"properties", "rename", "folder", "item"} {
 		t.Run(action, func(t *testing.T) {
 			values := editValues{Label: "New name", Run: []string{"new.exe", "with spaces", "a&b"}, Dir: "./work"}
 			result, err := editedConfig(editRequest{Path: []int{0, 0}, Action: action, Data: editFixture}, values)
@@ -41,6 +41,9 @@ func TestEditEntry(t *testing.T) {
 				t.Fatal("unrelated entry changed")
 			}
 			selected := config.Menu[0].Items[0]
+			if action == "rename" && (selected.Label != "New name" || selected.Run[3] != "example.invalid" || selected.Icon != "terminal") {
+				t.Fatal(selected)
+			}
 			if action == "properties" && (selected.Label != "New name" || selected.Run[1] != "with spaces" || selected.Dir != "./work" || selected.Icon != "terminal") {
 				t.Fatal(selected)
 			}

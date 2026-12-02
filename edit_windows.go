@@ -93,9 +93,21 @@ func (t *Tray) editMessage(hwnd uintptr, message uint32, wParam, lParam uintptr)
 func itemContextMenu(hwnd uintptr) string {
 	menu := w32.CreatePopupMenu()
 	defer w32.DestroyMenu(w32.HMENU(menu))
-	labels := []string{"Propriétés…", "Nouveau dossier…", "Nouvel élément…", "Supprimer"}
-	for i, label := range labels {
-		w32.AppendMenu(w32.HMENU(menu), 0, uintptr(i+1), w32.MustStringToUTF16Ptr(label))
+	actions := []struct{ label, action string }{
+		{"Nouveau dossier…", "folder"},
+		{"Nouvel élément…", "item"},
+		{},
+		{"Renommer…", "rename"},
+		{"Supprimer", "delete"},
+		{},
+		{"Propriétés…", "properties"},
+	}
+	for i, action := range actions {
+		if action.label == "" {
+			w32.AppendMenu(w32.HMENU(menu), w32.MF_SEPARATOR, 0, nil)
+		} else {
+			w32.AppendMenu(w32.HMENU(menu), 0, uintptr(i+1), w32.MustStringToUTF16Ptr(action.label))
+		}
 	}
 	x, y, ok := w32.GetCursorPos()
 	if !ok {
@@ -103,10 +115,10 @@ func itemContextMenu(hwnd uintptr) string {
 	}
 	// RECURSE permits a context menu while the parent launch menu is tracking.
 	choice, _, _ := trackContext.Call(uintptr(menu), 0x100|0x80|0x2|0x1, uintptr(x), uintptr(y), hwnd, 0)
-	if choice < 1 || choice > 4 {
+	if choice < 1 || choice > uintptr(len(actions)) {
 		return ""
 	}
-	return []string{"properties", "folder", "item", "delete"}[choice-1]
+	return actions[choice-1].action
 }
 
 func argumentText(args []string) string {
@@ -136,9 +148,9 @@ func (t *Tray) editEntry(request editRequest) {
 		}
 		return
 	}
-	title := map[string]string{"properties": "Propriétés", "folder": "Nouveau dossier", "item": "Nouvel élément"}[request.Action]
+	title := map[string]string{"properties": "Propriétés", "rename": "Renommer", "folder": "Nouveau dossier", "item": "Nouvel élément"}[request.Action]
 	label := ""
-	if request.Action == "properties" {
+	if request.Action == "properties" || request.Action == "rename" {
 		label = entry.Label
 	}
 	fields := []dialogField{{Key: "label", Label: "Nom", Value: label}}
