@@ -46,6 +46,16 @@ func (t *Tray) editMessage(hwnd uintptr, message uint32, wParam, lParam uintptr)
 		if !t.editor.context && t.editor.root == 0 {
 			t.editor.root = wParam
 			t.editor.data = append([]byte(nil), t.data...)
+			t.editor.owner = hwnd
+			t.editor.openMenus = make(map[uintptr]bool)
+			t.startMenuFilter()
+		}
+		if !t.editor.context {
+			t.editor.openMenus[wParam] = true
+		}
+	case 0x125: // WM_UNINITMENUPOPUP
+		if !t.editor.context {
+			delete(t.editor.openMenus, wParam)
 		}
 	case 0x122: // WM_MENURBUTTONUP identifies the actual row, including submenus.
 		if t.editor.context || t.editor.root == 0 {
@@ -75,6 +85,8 @@ func (t *Tray) editMessage(hwnd uintptr, message uint32, wParam, lParam uintptr)
 	case 0x212: // WM_EXITMENULOOP: wait until the launch menu is closed before editing.
 		if !t.editor.context {
 			t.editor.root = 0
+			t.editor.openMenus = nil
+			t.stopMenuFilter()
 			if t.editor.pending != nil {
 				w32.PostMessage(w32.HWND(hwnd), editMessage, 0, 0)
 			}

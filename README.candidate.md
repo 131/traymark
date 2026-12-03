@@ -16,7 +16,8 @@ configuration…** to open the YAML in its associated editor, then **Recharger**
 Invalid edits show an error and keep the last working menu. **Quitter** exits.
 A second launch with the same configuration reloads the resident instance.
 
-On Windows, **right-click an individual menu entry**. The context menu starts
+On Windows, **right-click an individual menu entry**, including a folder whose
+submenu is already open. The context menu starts
 with **Nouveau dossier…** and **Nouvel élément…**, then a separator,
 **Renommer…** and **Supprimer**, then a separator and **Propriétés…** at the bottom.
 Properties edits the name and target together; folder properties edits the name

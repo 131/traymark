@@ -17,13 +17,16 @@ type editRequest struct {
 }
 
 type menuEditor struct {
-	root    uintptr
-	context bool
-	data    []byte
-	pending *editRequest
-	drag    *menuDrag
-	move    *moveRequest
-	reopen  *styledMenu
+	owner                  uintptr
+	openMenus              map[uintptr]bool
+	filter, filterCallback uintptr
+	root                   uintptr
+	context                bool
+	data                   []byte
+	pending                *editRequest
+	drag                   *menuDrag
+	move                   *moveRequest
+	reopen                 *styledMenu
 }
 
 type editValues struct {
