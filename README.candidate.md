@@ -19,6 +19,7 @@ A second launch with the same configuration reloads the resident instance.
 On Windows, **right-click an individual menu entry**. The context menu starts
 with **Nouveau dossier…** and **Nouvel élément…**, then a separator,
 **Renommer…** and **Supprimer**, then a separator and **Propriétés…** at the bottom.
+The context menu temporarily replaces the launch menu; cancelling returns to it.
 Properties edits the name and target together; folder properties edits the name
 only. Rename edits just the name. Delete removes the entry immediately and
 reopens the refreshed menu. Deleting a folder removes its menu contents; target

@@ -64,15 +64,12 @@ func (t *Tray) editMessage(hwnd uintptr, message uint32, wParam, lParam uintptr)
 		if err != nil || entry.Separator {
 			break
 		}
-		t.editor.context = true
-		action := itemContextMenu(hwnd)
-		t.editor.context = false
-		if action != "" {
-			t.editor.pending = &editRequest{Path: path, Action: action, Data: t.editor.data}
-			endMenu.Call()
-		}
+		// Close the launch tree before opening its item menu. Tracking a second
+		// menu recursively lets a folder's hover submenu compete for input.
+		t.editor.pending = &editRequest{Path: path, Data: t.editor.data}
+		endMenu.Call()
 		return 0, true
-	case 0x212: // WM_EXITMENULOOP: wait until the launch menu is closed before editing.
+	case 0x212: // WM_EXITMENULOOP: defer the context menu until the launch tree closes.
 		if !t.editor.context {
 			t.editor.root = 0
 			if t.editor.pending != nil {
@@ -83,7 +80,14 @@ func (t *Tray) editMessage(hwnd uintptr, message uint32, wParam, lParam uintptr)
 		request := t.editor.pending
 		t.editor.pending = nil
 		if request != nil {
-			t.editEntry(*request)
+			t.editor.context = true
+			request.Action = itemContextMenu(hwnd)
+			t.editor.context = false
+			if request.Action != "" {
+				t.editEntry(*request)
+			} else {
+				t.icon.ShowMenu()
+			}
 		}
 		return 0, true
 	}
@@ -113,8 +117,10 @@ func itemContextMenu(hwnd uintptr) string {
 	if !ok {
 		return ""
 	}
-	// RECURSE permits a context menu while the parent launch menu is tracking.
-	choice, _, _ := trackContext.Call(uintptr(menu), 0x100|0x80|0x2|0x1, uintptr(x), uintptr(y), hwnd, 0)
+	// This standalone menu owns input only after the launch tree has closed.
+	w32.SetForegroundWindow(w32.HWND(hwnd))
+	choice, _, _ := trackContext.Call(uintptr(menu), 0x100|0x80|0x2, uintptr(x), uintptr(y), hwnd, 0)
+	w32.PostMessage(w32.HWND(hwnd), w32.WM_NULL, 0, 0)
 	if choice < 1 || choice > uintptr(len(actions)) {
 		return ""
 	}
