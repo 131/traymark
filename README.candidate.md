@@ -103,6 +103,14 @@ manual reload, no autostart or updater, and uses the system's native menu
 appearance. The Windows release is a standalone executable with a SHA-256
 checksum, not an installer.
 
+## Publishing a release
+
+From a clean `main`, use `ppackage version patch` (or another version), then
+push `main` and the exact tag created by `ppackage`. The release workflow tests,
+builds and signs the Windows executable through GoReleaser and the shared
+`131/gh-actions` signer. Set `SIGNING_SERVER` in the GitHub `production`
+environment before pushing a release tag.
+
 ## Credits
 
 Implementation drafted with OpenAI Codex at fleurent's request.

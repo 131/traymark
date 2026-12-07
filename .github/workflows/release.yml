@@ -1,58 +1,34 @@
-name: Release Windows build
-
+name: release
 on:
   push:
     tags:
-      - 'v[0-9]+.[0-9]+.[0-9]+'
-    # A workflow update can publish an existing tag without moving it.
-    branches: [main]
-    paths: [.github/workflows/release.yml]
+      - 'v*'
+
+permissions:
+  contents: write
 
 jobs:
-  release:
-    runs-on: ubuntu-24.04
-    concurrency: windows-release
-    permissions:
-      contents: write
+  goreleaser:
+    runs-on: ubuntu-latest
+    environment: production
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@v4
         with:
-          persist-credentials: false
           fetch-depth: 0
-      - name: Select tagged sources
-        id: version
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          tag="$GITHUB_REF_NAME"
-          if [[ "$GITHUB_REF_TYPE" != tag ]]; then
-            tag="v$(sed -n 's|^// version: ||p' go.mod)"
-          fi
-          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          git checkout --detach "refs/tags/$tag"
-          if ! gh release view "$tag" >/dev/null 2>&1; then
-            echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          fi
-      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
-        if: steps.version.outputs.tag != ''
+      - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - name: Build Windows x64
-        if: steps.version.outputs.tag != ''
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgtk-4-dev libwebkitgtk-6.0-dev
+      - run: go vet ./... && go test ./... && GOOS=windows go vet ./...
+      - uses: actions/checkout@v4
+        with:
+          repository: 131/gh-actions
+          ref: v1
+          path: .gh-actions
+      - uses: goreleaser/goreleaser-action@v6
+        with:
+          version: '~> v2'
+          args: release --clean
         env:
-          CGO_ENABLED: '0'
-          GOOS: windows
-          GOARCH: amd64
-        run: |
-          go vet ./...
-          go build -ldflags='-H windowsgui' -o ttytray-windows-amd64.exe .
-          sha256sum ttytray-windows-amd64.exe > SHA256SUMS.txt
-      - name: Publish GitHub release
-        if: steps.version.outputs.tag != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.version.outputs.tag }}
-        run: |
-          gh release create "$TAG" --verify-tag --title "$TAG" \
-            --notes 'Portable Windows x64 build. No installer. See README.candidate.md for configuration.' \
-            ttytray-windows-amd64.exe SHA256SUMS.txt
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SIGNING_SERVER: ${{ secrets.SIGNING_SERVER }}
