@@ -6,7 +6,8 @@ Wails v3.1 like ssh-agent-totp. No browser window is created.
 
 ## Run
 
-Run `D:\apps\bundle\bin\ttytray.exe`. The application reads
+Download `ttytray-windows-amd64.exe` from the GitHub release and run it.
+The application reads
 `%USERPROFILE%\.ttysrc.yaml` (`~/.ttysrc.yaml` on other systems).
 Use `-config C:\path\bookmarks.yaml` to select another file. A missing file
 starts with the bundled example.
@@ -99,7 +100,8 @@ GOOS=windows CGO_ENABLED=0 go build -ldflags="-H windowsgui" -o build/ttytray.ex
 Windows is the first review target. Linux builds use GTK4 and WebKitGTK 6.0;
 macOS and Linux desktop interactions remain to be verified. This draft has
 manual reload, no autostart or updater, and uses the system's native menu
-appearance. There is no release or installer yet.
+appearance. The Windows release is a standalone executable with a SHA-256
+checksum, not an installer.
 
 ## Credits
 
