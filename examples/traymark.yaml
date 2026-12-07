@@ -1,4 +1,4 @@
-# Save as %USERPROFILE%\.ttysrc.yaml (or ~/.ttysrc.yaml).
+# Save as %USERPROFILE%\.traymark.yaml (or ~/.traymark.yaml).
 # Items appear in file order. Commands use an argument list, without a shell.
 menu:
   - label: Serveurs
@@ -16,4 +16,4 @@ menu:
         open: '${USERPROFILE}'
   - separator: true
   - label: Documentation
-    open: https://github.com/131/ttys-bookmarks
+    open: https://github.com/131/traymark

@@ -1,15 +1,16 @@
-# ttys-bookmarks
+# Traymark — A Windows system tray launcher
 
-`ttytray` puts a tree of terminal bookmarks in the notification area. It uses a
-native launch menu, a separate visual editor, and one local YAML file.
+Launch shortcuts and commands from the Windows system tray. Traymark uses a
+native launch menu, a visual editor, and one local YAML file.
 
 ## Run
 
-Use a local build or `ttytray-windows-amd64.exe` from a published GitHub release.
+Use a local build or `traymark-windows-amd64.exe` from a published GitHub release.
 These specs describe the source tree; older published builds may differ. Run
-ttytray as your normal desktop user. By default it reads `%USERPROFILE%\.ttysrc.yaml`
-(`~/.ttysrc.yaml` on other systems), seeding a missing file from the
-[example](examples/ttysrc.yaml). Use `-config <path>` for a different file.
+Traymark as your normal desktop user. The default is `%USERPROFILE%\.traymark.yaml`
+(`~/.traymark.yaml` on other systems). If it is missing, Traymark uses any
+existing `.ttysrc.yaml` in place; otherwise it seeds the new file from the
+[example](examples/traymark.yaml). Use `-config <path>` for a different file.
 
 Left- or right-click the tray icon to launch shortcuts. Choose **Modifier la
 configuration…** to open the editor, or pass `-editor` at startup. Right-click

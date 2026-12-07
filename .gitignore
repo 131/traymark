@@ -1,6 +1,7 @@
 /build/
-/ttys-bookmarks
+/traymark
 /*.exe
+/.traymark.yaml
 /.ttysrc.yaml
 /dist/
 /.gh-actions/

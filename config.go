@@ -102,5 +102,19 @@ func ConfigPath(explicit, home string) (string, error) {
 	if explicit != "" {
 		return filepath.Abs(explicit)
 	}
-	return filepath.Join(home, ".ttysrc.yaml"), nil
+	path := filepath.Join(home, ".traymark.yaml")
+	if _, err := os.Lstat(path); err == nil {
+		return path, nil
+	} else if !os.IsNotExist(err) {
+		return "", err
+	}
+
+	// Keep existing shortcut menus usable after the rename, without moving them.
+	legacy := filepath.Join(home, ".ttysrc.yaml")
+	if _, err := os.Lstat(legacy); err == nil {
+		return legacy, nil
+	} else if !os.IsNotExist(err) {
+		return "", err
+	}
+	return path, nil
 }

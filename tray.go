@@ -33,15 +33,15 @@ func runTray(path string, showEditor bool) error {
 	t.editor = &BookmarkEditor{path: path, onSave: func() { application.InvokeAsync(t.reload) }}
 	assets := http.NewServeMux()
 	assets.Handle("/", application.BundledAssetFileServer(editorAssets))
-	assets.HandleFunc("GET /ttytray-icon.png", func(w http.ResponseWriter, _ *http.Request) {
+	assets.HandleFunc("GET /traymark-icon.png", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "image/png")
 		_, _ = w.Write(icon)
 	})
 	t.app = application.New(application.Options{
-		Name: "ttytray",
+		Name: "Traymark",
 		Icon: icon,
 		SingleInstance: &application.SingleInstanceOptions{
-			UniqueID: fmt.Sprintf("131.ttys-bookmarks-%x", sha256.Sum256([]byte(path))),
+			UniqueID: fmt.Sprintf("131.traymark-%x", sha256.Sum256([]byte(path))),
 			OnSecondInstanceLaunch: func(data application.SecondInstanceData) {
 				application.InvokeAsync(func() {
 					t.reload()
@@ -58,7 +58,7 @@ func runTray(path string, showEditor bool) error {
 		Mac:      application.MacOptions{ActivationPolicy: application.ActivationPolicyAccessory},
 	})
 	t.icon = t.app.SystemTray.New().SetIcon(icon)
-	t.icon.SetTooltip("ttytray")
+	t.icon.SetTooltip("Traymark")
 	t.icon.OnClick(t.showTrayMenu).OnRightClick(t.showTrayMenu)
 	t.reload()
 	if showEditor {
@@ -136,7 +136,7 @@ func (t *Tray) revealFolder(source []byte, path []int) {
 func (t *Tray) showEditor() {
 	if t.window == nil {
 		t.window = t.app.Window.NewWithOptions(application.WebviewWindowOptions{
-			Name: "bookmarks", Title: "ttytray — Raccourcis", URL: "/",
+			Name: "bookmarks", Title: "Traymark — Raccourcis", URL: "/",
 			Width: 900, Height: 650, MinWidth: 640, MinHeight: 460, Frameless: true,
 		})
 		t.window.RegisterHook(events.Common.WindowClosing, func(event *application.WindowEvent) {
@@ -155,7 +155,7 @@ func (t *Tray) showEditor() {
 func (t *Tray) showError(err error) {
 	// Startup errors are displayed once the native event loop is running.
 	application.InvokeAsync(func() {
-		t.app.Dialog.Error().SetTitle("ttytray").SetMessage(err.Error()).Show()
+		t.app.Dialog.Error().SetTitle("Traymark").SetMessage(err.Error()).Show()
 	})
 }
 

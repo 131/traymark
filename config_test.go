@@ -46,11 +46,29 @@ func TestConfig(t *testing.T) {
 func TestHomeConfig(t *testing.T) {
 	dir := t.TempDir()
 	path, err := ConfigPath("", dir)
-	if err != nil || path != filepath.Join(dir, ".ttysrc.yaml") {
+	if err != nil || path != filepath.Join(dir, ".traymark.yaml") {
 		t.Fatal(path, err)
 	}
 	path, err = ConfigPath(filepath.Join(dir, "custom.yaml"), "unused")
 	if err != nil || path != filepath.Join(dir, "custom.yaml") {
+		t.Fatal(path, err)
+	}
+}
+
+func TestHomeConfigPrefersTraymarkAndFallsBackToLegacy(t *testing.T) {
+	dir := t.TempDir()
+	legacy := filepath.Join(dir, ".ttysrc.yaml")
+	if err := os.WriteFile(legacy, example, 0600); err != nil {
+		t.Fatal(err)
+	}
+	if path, err := ConfigPath("", dir); err != nil || path != legacy {
+		t.Fatal(path, err)
+	}
+	current := filepath.Join(dir, ".traymark.yaml")
+	if err := os.WriteFile(current, example, 0600); err != nil {
+		t.Fatal(err)
+	}
+	if path, err := ConfigPath("", dir); err != nil || path != current {
 		t.Fatal(path, err)
 	}
 }
@@ -73,8 +91,8 @@ func TestSeedPreservesExistingConfig(t *testing.T) {
 }
 
 func TestExpand(t *testing.T) {
-	t.Setenv("TTYS_TEST", "path with spaces")
-	for _, input := range []string{"${TTYS_TEST}/x", "%TTYS_TEST%/x"} {
+	t.Setenv("TRAYMARK_TEST", "path with spaces")
+	for _, input := range []string{"${TRAYMARK_TEST}/x", "%TRAYMARK_TEST%/x"} {
 		if result := expand(input); result != "path with spaces/x" {
 			t.Fatal(result)
 		}

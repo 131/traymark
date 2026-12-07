@@ -1,6 +1,6 @@
 version: 2
 
-project_name: ttytray
+project_name: traymark
 
 builds:
   - id: windows

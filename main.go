@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 )
 
-//go:embed examples/ttysrc.yaml
+//go:embed examples/traymark.yaml
 var example []byte
 
 var version = "dev" // Set from the release tag by GoReleaser.

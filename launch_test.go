@@ -16,7 +16,7 @@ type launched struct {
 }
 
 func TestLaunchHelper(t *testing.T) {
-	path := os.Getenv("TTYS_LAUNCH_RESULT")
+	path := os.Getenv("TRAYMARK_LAUNCH_RESULT")
 	if path == "" {
 		return
 	}
@@ -36,7 +36,7 @@ func TestLaunchHelper(t *testing.T) {
 func TestLaunchPreservesArgumentsAndDirectory(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "result.json")
-	t.Setenv("TTYS_LAUNCH_RESULT", path)
+	t.Setenv("TRAYMARK_LAUNCH_RESULT", path)
 	executable, err := os.Executable()
 	if err != nil {
 		t.Fatal(err)
@@ -79,7 +79,7 @@ func TestLaunchMissingExecutable(t *testing.T) {
 }
 
 func TestExpandKeepsShellLiterals(t *testing.T) {
-	input := "$literal and %literal% and ${TTYS_UNSET_8492}"
+	input := "$literal and %literal% and ${TRAYMARK_UNSET_8492}"
 	if result := expand(input); !strings.Contains(result, input) {
 		t.Fatal(result)
 	}

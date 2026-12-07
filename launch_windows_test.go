@@ -20,7 +20,7 @@ type consoleReport struct {
 
 // Run in a child to inspect the console it actually received from the launcher.
 func TestConsoleLaunchHelper(t *testing.T) {
-	path := os.Getenv("TTYTRAY_CONSOLE_REPORT")
+	path := os.Getenv("TRAYMARK_CONSOLE_REPORT")
 	if path == "" {
 		return
 	}
@@ -32,8 +32,8 @@ func TestConsoleLaunchHelper(t *testing.T) {
 		report.Streams = append(report.Streams, windows.GetConsoleMode(windows.Handle(stream.Fd()), &mode) == nil)
 	}
 	if report.Streams[1] && report.Streams[2] {
-		_, _ = os.Stdout.WriteString("TTYTRAY_STDOUT_OK\r\n")
-		_, _ = os.Stderr.WriteString("TTYTRAY_STDERR_OK\r\n")
+		_, _ = os.Stdout.WriteString("TRAYMARK_STDOUT_OK\r\n")
+		_, _ = os.Stderr.WriteString("TRAYMARK_STDERR_OK\r\n")
 		text := make([]uint16, 2048)
 		var read uint32
 		kernel.NewProc("ReadConsoleOutputCharacterW").Call(os.Stdout.Fd(), uintptr(unsafe.Pointer(&text[0])), uintptr(len(text)), 0, uintptr(unsafe.Pointer(&read)))
@@ -50,7 +50,7 @@ func launchedConsoleReport(t *testing.T, executable string) consoleReport {
 	t.Helper()
 	dir := t.TempDir()
 	path := filepath.Join(dir, "console.json")
-	t.Setenv("TTYTRAY_CONSOLE_REPORT", path)
+	t.Setenv("TRAYMARK_CONSOLE_REPORT", path)
 	if err := launch(Entry{Run: []string{executable, "-test.run=^TestConsoleLaunchHelper$"}}, dir); err != nil {
 		t.Fatal(err)
 	}
@@ -83,7 +83,7 @@ func TestLaunchConsoleStreams(t *testing.T) {
 			t.Fatalf("standard stream is not a console: %+v", report)
 		}
 	}
-	for _, marker := range []string{"TTYTRAY_STDOUT_OK", "TTYTRAY_STDERR_OK"} {
+	for _, marker := range []string{"TRAYMARK_STDOUT_OK", "TRAYMARK_STDERR_OK"} {
 		if !strings.Contains(report.Text, marker) {
 			t.Fatalf("output not visible in console: %s", marker)
 		}
@@ -91,9 +91,9 @@ func TestLaunchConsoleStreams(t *testing.T) {
 }
 
 func TestLaunchGUIHasNoConsole(t *testing.T) {
-	executable := os.Getenv("TTYTRAY_GUI_TEST_EXE")
+	executable := os.Getenv("TRAYMARK_GUI_TEST_EXE")
 	if executable == "" {
-		t.Skip("build a windowsgui test binary and set TTYTRAY_GUI_TEST_EXE")
+		t.Skip("build a windowsgui test binary and set TRAYMARK_GUI_TEST_EXE")
 	}
 	report := launchedConsoleReport(t, executable)
 	if report.Window {

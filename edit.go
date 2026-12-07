@@ -216,7 +216,7 @@ func writeConfig(path string, original, updated []byte) error {
 	if err != nil {
 		return err
 	}
-	temporary, err := os.CreateTemp(filepath.Dir(path), ".ttytray-*.yaml")
+	temporary, err := os.CreateTemp(filepath.Dir(path), ".traymark-*.yaml")
 	if err != nil {
 		return err
 	}

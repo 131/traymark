@@ -2,7 +2,7 @@
 
 The supported release is a standalone Windows amd64 executable, not an MSI.
 There is no auto-update or release-channel manifest. GoReleaser names the asset
-`ttytray-windows-amd64.exe` and attaches `SHA256SUMS` with its digest.
+`traymark-windows-amd64.exe` and attaches `SHA256SUMS` with its digest.
 
 ## Preparing and pushing a version
 
@@ -44,7 +44,7 @@ checksums are published only on a successful release path.
 ## Verifying the release
 
 - Confirm the tag points to the reviewed commit and the tag workflow succeeded.
-- Download `ttytray-windows-amd64.exe` and `SHA256SUMS` from that release; compare
+- Download `traymark-windows-amd64.exe` and `SHA256SUMS` from that release; compare
   the published SHA-256 with `Get-FileHash -Algorithm SHA256` or `sha256sum`.
 - On Windows, inspect `Get-AuthenticodeSignature` for `Valid` status, the expected
   signer, and the timestamp certificate. Check the executable's `-version`

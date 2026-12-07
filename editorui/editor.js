@@ -517,7 +517,7 @@ for (const [button, method] of Object.entries({
     }
   };
 }
-globalThis.wails.Events.On('ttytray:reveal-folder', () => {
+globalThis.wails.Events.On('traymark:reveal-folder', () => {
   folderFocusPending = true;
   revealFolder();
 });

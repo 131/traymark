@@ -1,4 +1,4 @@
-module github.com/131/ttys-bookmarks
+module github.com/131/traymark
 
 // version: 0.2.3
 

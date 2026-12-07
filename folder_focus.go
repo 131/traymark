@@ -2,7 +2,7 @@ package main
 
 import "crypto/sha256"
 
-const revealFolderEvent = "ttytray:reveal-folder"
+const revealFolderEvent = "traymark:reveal-folder"
 
 type folderFocus struct {
 	path   []int

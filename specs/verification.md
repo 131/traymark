@@ -14,14 +14,14 @@ Run from the module root with the platform dependencies installed:
 ```sh
 go test -count=1 ./...
 go vet ./...
-go run . -check -config examples/ttysrc.yaml
+go run . -check -config examples/traymark.yaml
 GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go vet ./...
 GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -tags=production \
-  -ldflags='-H windowsgui' -o build/ttytray.exe .
+  -ldflags='-H windowsgui' -o build/traymark.exe .
 ```
 
 The Linux checks do not run Windows-specific tests. From Linux/WSL, compile
-those tests with `GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go test -c -o build/ttytray.test.exe .`,
+those tests with `GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go test -c -o build/traymark.test.exe .`,
 then run that executable on Windows, or run `go test -count=1 ./...` directly
 on a Windows checkout. Windows tests cover native file icon extraction and
 console/GUI process startup, including interactive console streams. The generic
@@ -31,11 +31,11 @@ folders, move bounds and cycles, no-op saves, backups and external conflicts.
 
 ## Windows acceptance checks
 
-Use a copy of [`examples/ttysrc.yaml`](../examples/ttysrc.yaml) in a temporary
+Use a copy of [`examples/traymark.yaml`](../examples/traymark.yaml) in a temporary
 folder, not the installed user's YAML. Use test targets or inert command
 fixtures; do not execute a genuine SSH bookmark to validate the editor.
 
-1. Run `ttytray.exe -check -config <fixture>`. Launch again with
+1. Run `traymark.exe -check -config <fixture>`. Launch again with
    `-editor -config <fixture>`. Confirm native tray menu and compact editor
    title bar; optionally run `-version` to check the title-bar stamp. In the
    native menu, single-click a folder, then double-click a root, nested and

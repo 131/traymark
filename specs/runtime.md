@@ -4,13 +4,13 @@
 
 | Option | Behaviour |
 | --- | --- |
-| No options | Use `.ttysrc.yaml` in the user's home directory and start the tray. Windows uses the user's profile, normally `%USERPROFILE%\.ttysrc.yaml`. |
+| No options | Start the tray with `~/.traymark.yaml` (`%USERPROFILE%\.traymark.yaml` on Windows), or use the existing `.ttysrc.yaml` if the new file is absent. |
 | `-config <path>` | Use another YAML file. Relative values are resolved against the process's initial working directory and converted to absolute paths. |
 | `-editor` | Open the visual editor at startup in addition to starting the tray. |
 | `-check` | Strictly validate the selected file and exit without seeding it, opening a window, or starting the tray. A failure exits nonzero. |
 | `-version` | Print the build version and exit before resolving the config file. Untagged Go builds default to `dev`; release builds display their Git tag. |
 
-Normal startup seeds a missing file from the [bundled example](../examples/ttysrc.yaml),
+Normal startup seeds a missing file from the [bundled example](../examples/traymark.yaml),
 creating parent directories if necessary. It does not overwrite an existing
 file. The single-instance key is derived from the selected absolute config
 path string, not a hash of the contents or a resolved symlink identity. A second
@@ -63,7 +63,7 @@ editor in the resident process. A different file can run in a separate instance.
    their normal window behaviour. `open` uses the Windows ShellExecute `open`
    verb and file associations, for example for `.lnk`, `.rdp` and batch files.
    Linux and macOS use `exec.Command` for `run`; `open` invokes `xdg-open` or
-   macOS `open`, respectively. Launches are asynchronous; ttytray reports
+   macOS `open`, respectively. Launches are asynchronous; Traymark reports
    startup errors, not a program's eventual exit status.
 
 This is a launcher, not a sandbox: a configuration can start commands with
@@ -76,7 +76,7 @@ config in the editor does not execute a shortcut.
 
 An explicit `icon` selects the [embedded catalogue](../assets/README.candidate.md).
 A folder uses the catalogue folder icon unless overridden. For a command or
-local target on Windows, ttytray attempts native file-icon extraction; the
+local target on Windows, Traymark attempts native file-icon extraction; the
 cache is keyed by resolved target and renewed on successful reload. Missing
 icons, URLs, and platforms without native extraction use a catalogue fallback
 based on type, command name or extension. Editor tree glyphs are independent of
