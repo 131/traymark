@@ -1,4 +1,5 @@
 import '/wails/runtime.js';
+import { formatCommandLine, parseCommandLine } from './command-line.mjs';
 
 const $ = id => document.getElementById(id);
 const call = (method, ...args) => globalThis.wails.Call.ByName(`main.BookmarkEditor.${method}`, ...args);
@@ -273,18 +274,22 @@ function details() {
   const target = element('input');
   target.id = 'shortcut-target';
   target.value = entry.Open;
-  const command = element('input');
-  command.value = entry.Run ? entry.Run[0] : '';
-  const args = element('textarea');
-  args.rows = 3;
-  args.spellcheck = false;
-  args.value = JSON.stringify(entry.Run ? entry.Run.slice(1) : []);
+  const command = element('textarea');
+  command.id = 'shortcut-command';
+  command.rows = 2;
+  command.spellcheck = false;
+  command.placeholder = 'programme.exe "argument avec espaces"';
+  command.value = formatCommandLine(entry.Run ?? []);
+  const originalCommand = command.value;
+  command.addEventListener('input', () => command.removeAttribute('aria-invalid'));
   const dir = element('input');
+  dir.id = 'shortcut-directory';
   dir.value = entry.Dir;
   if (!folder) {
     field('Type', targetType);
     const openField = field('Cible', target);
-    const runFields = [field('Exécutable', command), field('Arguments (liste JSON)', args), field('Dossier de travail (facultatif)', dir)];
+    const runFields = [field('Programme et arguments', command), field('Dossier de travail (facultatif)', dir)];
+    for (const field of runFields) field.classList.add('property-section');
     function showTarget() {
       const isRun = targetType.value === 'run';
       openField.hidden = isRun;
@@ -301,12 +306,12 @@ function details() {
     const values = { Label: name.value.trim() };
     if (!folder && targetType.value === 'run') {
       try {
-        const params = JSON.parse(args.value);
-        if (!Array.isArray(params) || params.some(arg => typeof arg !== 'string')) throw new Error();
-        values.Run = [command.value, ...params];
+        values.Run = entry.Run && command.value === originalCommand ? entry.Run : parseCommandLine(command.value);
         values.Dir = dir.value;
-      } catch {
-        status('Les arguments doivent être une liste JSON de chaînes, par exemple ["-ssh", "hôte"].', true);
+      } catch (error) {
+        command.setAttribute('aria-invalid', 'true');
+        command.focus();
+        status(error.message, true);
         return;
       }
     } else if (!folder) values.Open = target.value;

@@ -20,6 +20,9 @@ GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -tags=production \
   -ldflags='-H windowsgui' -o build/traymark.exe .
 ```
 
+If Node.js is installed, run `node --test scripts/command-line.test.mjs` to
+check the editor’s command-line parsing and argument round trips.
+
 The Linux checks do not run Windows-specific tests. From Linux/WSL, compile
 those tests with `GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go test -c -o build/traymark.test.exe .`,
 then run that executable on Windows, or run `go test -count=1 ./...` directly

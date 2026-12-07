@@ -45,10 +45,13 @@ internal tree moves only, not file or URL drops from other apps.
 ## Properties
 
 Folders expose only their name. Shortcuts expose a name and either a file/URL
-or a command. Command properties are an executable, an argument list entered
-as a JSON array of strings, and an optional working directory. Switching kind
-removes the fields incompatible with the new kind. The editor preserves an
-existing icon override but does not provide an icon picker.
+or a command. For a command, enter the program and its arguments in one field;
+Tab moves directly to the optional working directory. Quote paths or arguments
+that contain spaces. Double quotes follow Windows backslash rules, and an
+argument may start with a single-quoted literal. The editor parses the text into
+an argument list on Apply; it does not invoke a shell, expand variables, or
+change the YAML schema. Unbalanced quotes block Apply. Switching kind removes
+fields incompatible with the new kind.
 
 **Apply** validates and applies the property form to the draft. Editing a
 field does not automatically apply it; **Save** persists the draft, not

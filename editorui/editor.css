@@ -50,6 +50,8 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(17re
 .row.after::after { bottom: 0; }
 #details form { display: grid; gap: .75rem; margin-top: .85rem; }
 #details label { display: grid; gap: .3rem; color: var(--muted); }
+#details .property-section { border-top: 1px solid var(--line); padding-top: .75rem; }
+#details [aria-invalid="true"] { border-color: var(--error); }
 #details input, #details textarea, #details select { min-width: 0; color: var(--text); }
 #status.error { color: var(--error); }
 footer { font-size: .83rem; }
