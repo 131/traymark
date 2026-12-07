@@ -29,8 +29,8 @@ editor in the resident process. A different file can run in a separate instance.
 - On Windows, double-click a folder row in that menu to dismiss the popup and
   open the editor on that folder. A single click or hover still opens the
   native submenu; shortcut rows and menus on other platforms are unchanged.
-  Windows invokes the submenu’s default **Ouvrir dans l’éditeur…** entry.
-  It is also available as the first selectable row in every folder.
+  No edit row is added to the native menu. A filter handles Windows’
+  double-click message on the tray UI thread only while its popup is showing.
 - A valid reload replaces the whole launch menu and resets its icon cache. An
   invalid reload reports an error and retains the last valid menu. If no valid
   menu has loaded yet, the tray still offers its controls with an invalid-config

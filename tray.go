@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"runtime"
 	"slices"
 	"strings"
 
@@ -22,7 +21,7 @@ type Tray struct {
 	app         *application.App
 	icon        *application.SystemTray
 	path        string
-	ready       bool
+	menuSource  []byte
 	editor      *BookmarkEditor
 	folderClick trayFolderClick
 	images      map[string][]byte
@@ -76,7 +75,7 @@ func (t *Tray) reload() {
 		config, err = ParseConfig(data)
 	}
 	if err != nil {
-		if !t.ready {
+		if t.menuSource == nil {
 			menu := t.app.Menu.New()
 			menu.Add("Configuration invalide").SetEnabled(false)
 			t.controls(menu)
@@ -87,33 +86,24 @@ func (t *Tray) reload() {
 	}
 	menu := t.app.Menu.New()
 	t.images = make(map[string][]byte)
-	t.entries(menu, config.Menu, data, nil)
+	t.entries(menu, config.Menu)
 	menu.AddSeparator()
 	t.controls(menu)
 	t.icon.SetMenu(menu)
-	t.ready = true
+	t.menuSource = data
 }
 
-func (t *Tray) entries(menu *application.Menu, entries []Entry, source []byte, parent []int) {
-	for i, entry := range entries {
+func (t *Tray) entries(menu *application.Menu, entries []Entry) {
+	for _, entry := range entries {
 		switch {
 		case entry.Separator:
 			menu.AddSeparator()
 		case entry.Items != nil:
 			submenu := t.app.Menu.New()
-			path := append(slices.Clone(parent), i)
-			if runtime.GOOS == "windows" {
-				submenu.Add("Ouvrir dans l’éditeur…").SetBitmap(catalogueIcon("settings")).OnClick(func(*application.Context) {
-					application.InvokeAsync(func() { t.revealFolder(source, path) })
-				})
-				if len(entry.Items) > 0 {
-					submenu.AddSeparator()
-				}
-			}
 			item := application.NewSubmenu(menuLabel(entry.Label), submenu)
 			item.SetBitmap(t.entryIcon(entry))
 			menu.Append(application.NewMenuFromItems(item))
-			t.entries(submenu, entry.Items, source, path)
+			t.entries(submenu, entry.Items)
 		default:
 			menu.Add(menuLabel(entry.Label)).SetBitmap(t.entryIcon(entry)).OnClick(func(*application.Context) {
 				if err := launch(entry, filepath.Dir(t.path)); err != nil {
