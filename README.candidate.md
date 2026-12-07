@@ -13,7 +13,8 @@ ttytray as your normal desktop user. By default it reads `%USERPROFILE%\.ttysrc.
 
 Left- or right-click the tray icon to launch shortcuts. Choose **Modifier la
 configuration…** to open the editor, or pass `-editor` at startup. Right-click
-an editor row for its actions, or use the keyboard and drag-and-drop.
+an editor row for its actions, or use the keyboard and drag-and-drop. On Windows,
+double-click a tray folder to reveal it in the editor.
 **Apply** changes the draft; only **Save** writes the YAML. **Open** opens the
 saved file in its system-associated app.
 

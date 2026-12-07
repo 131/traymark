@@ -17,6 +17,7 @@ let selected = [];
 let rows = [];
 let drag = null;
 let dropMark = null;
+let folderFocusPending = true; // Catch requests queued before this document loaded.
 
 const element = (tag, text, className) => {
   const el = document.createElement(tag);
@@ -55,6 +56,33 @@ async function update(method, args = [], next = selected, message = '') {
   } finally {
     busy = false;
     buttons();
+    if (folderFocusPending) revealFolder();
+  }
+}
+
+async function revealFolder() {
+  if (!loaded || busy) return;
+  folderFocusPending = false;
+  busy = true;
+  buttons();
+  try {
+    const result = await call('TakeFolderFocus');
+    if (!result) return;
+    if (!result.path?.length || !at(result.path)?.Items) {
+      status('Dossier introuvable dans le brouillon.');
+      return;
+    }
+    selected = result.path;
+    for (let n = 0; n <= selected.length; n++) collapsed.delete(key(selected.slice(0, n)));
+    render();
+    select(selected);
+    selectedRow()?.el.scrollIntoView({ block: 'nearest' });
+  } catch (error) {
+    status(error.message || String(error), true);
+  } finally {
+    busy = false;
+    buttons();
+    if (folderFocusPending) revealFolder();
   }
 }
 
@@ -489,4 +517,8 @@ for (const [button, method] of Object.entries({
     }
   };
 }
+globalThis.wails.Events.On('ttytray:reveal-folder', () => {
+  folderFocusPending = true;
+  revealFolder();
+});
 update('Reload', [], []);

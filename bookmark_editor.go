@@ -24,6 +24,7 @@ type BookmarkEditor struct {
 	base      []byte
 	draft     []byte
 	clipboard *yaml.Node
+	focus     *folderFocus
 }
 
 type EditorSnapshot struct {

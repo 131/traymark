@@ -37,7 +37,10 @@ fixtures; do not execute a genuine SSH bookmark to validate the editor.
 
 1. Run `ttytray.exe -check -config <fixture>`. Launch again with
    `-editor -config <fixture>`. Confirm native tray menu and compact editor
-   title bar; optionally run `-version` to check the title-bar stamp.
+   title bar; optionally run `-version` to check the title-bar stamp. In the
+   native menu, single-click a folder, then double-click a root, nested and
+   empty folder. Verify that the editor reveals the exact row and retains
+   any unsaved draft. A leaf still launches its own target.
 2. Select a folder. Create an immediate child folder and shortcut from the
    keyboard or context menu. Rename inline, fill a target, and click Apply.
    Verify that Save is blocked while a shortcut has no target. Confirm that

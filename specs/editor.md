@@ -7,6 +7,12 @@ The compact title bar shows the build stamp and provides Open, Apply, Reload,
 Save, minimise, maximise/restore, and close. The native tray has no edit actions
 on individual entries.
 
+On Windows, double-clicking a folder in the tray reveals it here and expands
+its parents without reloading or saving the draft. Matching snapshots use the
+native row's exact index path, including when labels repeat. Otherwise the
+editor selects only an unambiguous folder breadcrumb; it reports that the
+folder could not be found rather than choosing a different row.
+
 ## Editing the tree
 
 Right-click an entry to select it and show the action menu. Right-click the
@@ -80,6 +86,7 @@ webview. Only the configured file can be opened or saved by the service.
 | Method | Input and effect |
 | --- | --- |
 | `Open()` | Open the configured file without touching state. |
+| `TakeFolderFocus()` | Consume a queued Windows tray request and return its resolved draft path, if any. |
 | `Reload()` | Reset base and draft to the saved file after strict validation. |
 | `Edit(action, path, values)` | Change a node with `properties`, `rename`, `folder`, `item`, `duplicate`, or `delete`. |
 | `Move(from, parent, index)` | Move one node to a child sequence. Index is an insertion slot before removing the source. |
