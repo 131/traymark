@@ -4,8 +4,7 @@ menu:
   - label: Serveurs
     items:
       - label: shell@example
-        # Icons come from the executable; icon: terminal forces a catalogue icon.
-        run: [putty.exe, -ssh, shell@example.invalid]
+        run: [ssh.exe, shell@example.invalid]
       - label: WinSCP
         run: [WinSCP.exe, 'sftp://shell@example.invalid/']
   - label: Outils

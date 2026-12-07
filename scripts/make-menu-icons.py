@@ -37,5 +37,3 @@ for name in ["folder", "terminal", "web", "file", "script", "settings", "reload"
         d.arc((10, 11, 54, 55), 305, 595, fill="#bb4e56", width=7)
         d.line((32, 4, 32, 32), fill="#bb4e56", width=7)
     im.resize((16, 16), Image.Resampling.LANCZOS).save(destination / (name + ".png"))
-putty = Image.open(assets / "putty.ico")
-putty.ico.getimage((16, 16), bpp=4).save(destination / "putty.png")

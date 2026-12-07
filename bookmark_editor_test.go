@@ -9,7 +9,7 @@ import (
 )
 
 func TestBookmarkEditorDraft(t *testing.T) {
-	initial := []byte("# Keep this comment.\nmenu:\n  - label: Terminal\n    run: [putty.exe, '-ssh', '', 'a b']\n")
+	initial := []byte("# Keep this comment.\nmenu:\n  - label: Terminal\n    run: [terminal-fixture.exe, '--connect', '', 'a b']\n")
 	path := filepath.Join(t.TempDir(), "bookmarks.yaml")
 	if err := os.WriteFile(path, initial, 0600); err != nil {
 		t.Fatal(err)
@@ -63,13 +63,13 @@ func TestBookmarkEditorDraft(t *testing.T) {
 }
 
 func TestBookmarkEditorDuplicateAndDelete(t *testing.T) {
-	initial := []byte("menu:\n  - label: Servers\n    items:\n      - label: SSH\n        # Keep the argument structure.\n        icon: terminal\n        run: [putty.exe, '-ssh', '', 'host name']\n  - separator: true\n")
+	initial := []byte("menu:\n  - label: Servers\n    items:\n      - label: SSH\n        # Keep the argument structure.\n        run: [terminal-fixture.exe, '--connect', '', 'host name']\n  - separator: true\n")
 	editor := &BookmarkEditor{base: initial, draft: initial}
 	result, err := editor.Edit("duplicate", []int{0}, editValues{})
 	if err != nil || len(result.Entries) != 3 || result.Entries[1].Label != "Servers (copie)" || !result.Entries[2].Separator {
 		t.Fatal(result, err)
 	}
-	if got := result.Entries[1].Items[0]; got.Label != "SSH" || got.Icon != "terminal" || len(got.Run) != 4 || got.Run[2] != "" || got.Run[3] != "host name" {
+	if got := result.Entries[1].Items[0]; got.Label != "SSH" || len(got.Run) != 4 || got.Run[0] != "terminal-fixture.exe" || got.Run[2] != "" || got.Run[3] != "host name" {
 		t.Fatal(got)
 	}
 	if strings.Count(string(editor.draft), "# Keep the argument structure.") != 2 {
@@ -88,7 +88,7 @@ func TestBookmarkEditorDuplicateAndDelete(t *testing.T) {
 }
 
 func TestBookmarkEditorDuplicateRejectsNestedAnchor(t *testing.T) {
-	initial := []byte("menu: [{label: Folder, items: [{label: SSH, run: &cmd [putty.exe]}]}, {label: Another, run: *cmd}]")
+	initial := []byte("menu: [{label: Folder, items: [{label: SSH, run: &cmd [terminal-fixture.exe]}]}, {label: Another, run: *cmd}]")
 	editor := &BookmarkEditor{base: initial, draft: initial}
 	if _, err := editor.Edit("duplicate", []int{0}, editValues{}); err == nil || !bytes.Equal(editor.draft, initial) {
 		t.Fatal("duplicate should not change the draft or redirect the alias")
@@ -96,7 +96,7 @@ func TestBookmarkEditorDuplicateRejectsNestedAnchor(t *testing.T) {
 }
 
 func TestBookmarkEditorClipboard(t *testing.T) {
-	initial := []byte("menu:\n  - label: Source\n    items:\n      - label: SSH\n        # A private note in the draft only.\n        run: [putty.exe, '-ssh', 'example.invalid']\n  - label: Destination\n    items: []\n")
+	initial := []byte("menu:\n  - label: Source\n    items:\n      - label: SSH\n        # A private note in the draft only.\n        run: [terminal-fixture.exe, '--connect', 'example.invalid']\n  - label: Destination\n    items: []\n")
 	editor := &BookmarkEditor{base: initial, draft: initial}
 	if _, err := editor.Paste([]int{1}, 0); err == nil {
 		t.Fatal("pasted an empty clipboard")

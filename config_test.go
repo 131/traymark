@@ -11,6 +11,7 @@ func TestConfig(t *testing.T) {
 		t.Fatal(err)
 	}
 	for name, input := range map[string]string{
+		"icon override":         `menu: [{label: Shell, run: [ssh], icon: terminal}]`,
 		"typo":                  "menu: [{label: Test, runs: [test]}]",
 		"two actions":           "menu: [{label: Test, run: [test], open: file}]",
 		"empty executable":      "menu: [{label: Test, run: []}]",

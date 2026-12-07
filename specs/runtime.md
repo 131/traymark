@@ -74,10 +74,9 @@ config in the editor does not execute a shortcut.
 
 ## Tray icons
 
-An explicit `icon` selects the [embedded catalogue](../assets/README.candidate.md).
-A folder uses the catalogue folder icon unless overridden. For a command or
-local target on Windows, Traymark attempts native file-icon extraction; the
-cache is keyed by resolved target and renewed on successful reload. Missing
-icons, URLs, and platforms without native extraction use a catalogue fallback
-based on type, command name or extension. Editor tree glyphs are independent of
-these tray icons.
+Folders use the [embedded folder icon](../assets/README.candidate.md). For a
+command or local target on Windows, Traymark tries to extract the native file
+icon. The cache is keyed by resolved target and renewed on successful reload.
+Missing icons, URLs, and platforms without native extraction use a generic
+icon based on type, command name, or extension. Editor tree glyphs are
+independent of these tray icons.

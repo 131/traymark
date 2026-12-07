@@ -10,27 +10,17 @@ import (
 //go:embed assets/menu/*.png
 var catalogue embed.FS
 
-func knownIcon(name string) bool {
-	_, err := catalogue.ReadFile("assets/menu/" + name + ".png")
-	return err == nil && !strings.ContainsAny(name, `/\.`)
-}
-
 func catalogueIcon(name string) []byte {
 	data, _ := catalogue.ReadFile("assets/menu/" + name + ".png")
 	return data
 }
 
 func fallbackIcon(entry Entry) string {
-	if entry.Icon != "" {
-		return entry.Icon
-	}
 	if entry.Items != nil {
 		return "folder"
 	}
 	if len(entry.Run) > 0 {
 		switch strings.ToLower(filepath.Base(expand(entry.Run[0]))) {
-		case "putty", "putty.exe":
-			return "putty"
 		case "powershell", "powershell.exe", "pwsh", "pwsh.exe", "cmd", "cmd.exe", "bash", "sh":
 			return "script"
 		}
@@ -51,7 +41,7 @@ func fallbackIcon(entry Entry) string {
 }
 
 func (t *Tray) entryIcon(entry Entry) []byte {
-	if entry.Icon != "" || entry.Items != nil {
+	if entry.Items != nil {
 		return catalogueIcon(fallbackIcon(entry))
 	}
 	base := filepath.Dir(t.path)

@@ -8,8 +8,7 @@ menu:
   - label: Work
     items:
       - label: Example SSH
-        icon: terminal
-        run: [putty.exe, -ssh, shell@example.invalid]
+        run: [ssh.exe, shell@example.invalid]
       - label: Terminal in project directory
         run: [pwsh.exe, -NoLogo]
         dir: ./project
@@ -28,9 +27,8 @@ menu:
 | `items` | Sequence of entries | Folder. An empty sequence is a folder with no children. |
 | `run` | Sequence of strings | Program followed by zero or more arguments. The sequence and its first value must not be blank. |
 | `open` | Nonempty string | System-associated file, directory or URL. |
-| `separator` | Boolean | `true` creates a separator. No label, icon, working directory, or other entry kind. |
+| `separator` | Boolean | `true` creates a separator. No label, working directory, or other entry kind. |
 | `dir` | String | Optional working directory for `run` only. |
-| `icon` | String | Optional catalogue override on a non-separator: `file`, `folder`, `putty`, `quit`, `reload`, `script`, `settings`, `terminal`, `web`. |
 
 A saved entry has exactly one kind: `items`, `run`, `open`, or `separator: true`.
 Unknown keys, duplicate mapping keys, extra YAML documents, invalid value types,

@@ -13,7 +13,7 @@ menu:
     items:
       - label: Old label
         run: [ssh, '-p', '2222', 'example.invalid']
-        icon: terminal
+        dir: ./original
       - label: Untouched
         open: https://example.invalid
   - label: Root item
@@ -39,10 +39,10 @@ func TestEditEntry(t *testing.T) {
 				t.Fatal("unrelated entry changed")
 			}
 			selected := config.Menu[0].Items[0]
-			if action == "rename" && (selected.Label != "New name" || selected.Run[3] != "example.invalid" || selected.Icon != "terminal") {
+			if action == "rename" && (selected.Label != "New name" || selected.Run[3] != "example.invalid" || selected.Dir != "./original") {
 				t.Fatal(selected)
 			}
-			if action == "properties" && (selected.Label != "New name" || selected.Run[1] != "with spaces" || selected.Dir != "./work" || selected.Icon != "terminal") {
+			if action == "properties" && (selected.Label != "New name" || selected.Run[1] != "with spaces" || selected.Dir != "./work") {
 				t.Fatal(selected)
 			}
 			if action == "folder" || action == "item" {

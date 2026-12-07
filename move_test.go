@@ -13,7 +13,7 @@ menu:
     items:
       - label: Alpha # move this note with the entry
         run: [ssh, example.invalid]
-        icon: terminal
+        dir: ./work
       - label: Beta
         open: ./beta.txt
       - label: Subfolder
@@ -33,7 +33,7 @@ func TestMoveWithinFolder(t *testing.T) {
 	if config.Menu[0].Items[0].Label != "Beta" || config.Menu[0].Items[2].Label != "Alpha" {
 		t.Fatal("wrong order")
 	}
-	if config.Menu[0].Items[2].Icon != "terminal" || !bytes.Contains(result, []byte("# move this note with the entry")) {
+	if config.Menu[0].Items[2].Dir != "./work" || !bytes.Contains(result, []byte("# move this note with the entry")) {
 		t.Fatal("entry metadata lost")
 	}
 }

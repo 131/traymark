@@ -19,7 +19,6 @@ type Config struct {
 // An entry is a folder, a command, a file/URL, or a separator.
 type Entry struct {
 	Label     string   `yaml:"label,omitempty"`
-	Icon      string   `yaml:"icon,omitempty"`
 	Items     []Entry  `yaml:"items,omitempty"`
 	Run       []string `yaml:"run,omitempty"`
 	Open      string   `yaml:"open,omitempty"`
@@ -72,16 +71,13 @@ func validateEntries(entries []Entry, parent string, draft bool) error {
 			return fmt.Errorf("%s: choose exactly one of items, run, open, separator", path)
 		}
 		if entry.Separator {
-			if entry.Label != "" || entry.Dir != "" || entry.Icon != "" {
-				return fmt.Errorf("%s: separator cannot have label, dir or icon", path)
+			if entry.Label != "" || entry.Dir != "" {
+				return fmt.Errorf("%s: separator cannot have label or dir", path)
 			}
 			continue
 		}
 		if strings.TrimSpace(entry.Label) == "" {
 			return fmt.Errorf("%s: label is required", path)
-		}
-		if entry.Icon != "" && !knownIcon(entry.Icon) {
-			return fmt.Errorf("%s: unknown catalogue icon %q", path, entry.Icon)
 		}
 		if entry.Dir != "" && entry.Run == nil {
 			return fmt.Errorf("%s: dir requires run", path)
