@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+  <title>ttytray · Raccourcis</title>
+  <link rel="stylesheet" href="/editor.css">
+</head>
+<body>
+  <header id="titlebar">
+    <div class="brand"><img src="/ttytray-icon.png" alt=""><h1>ttytray</h1><small id="version"></small></div>
+    <div class="drag"></div>
+    <div class="title-tools" role="group" aria-label="Actions">
+      <button id="open" type="button" title="Open · Ouvrir le YAML dans l’éditeur par défaut" aria-label="Open">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v2M3 18l3-8h16l-3 8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+      </button>
+      <button id="apply" type="submit" form="details-form" title="Apply · Appliquer les propriétés" aria-label="Apply" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+      </button>
+      <button id="reload" type="button" title="Reload · Relire le YAML" aria-label="Reload">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v6h-6M4 20v-6h6"/><path d="M5.2 10a7.2 7.2 0 0 1 12.3-4l2.5 4M4 14l2.5 4a7.2 7.2 0 0 0 12.3-4"/></svg>
+      </button>
+      <button id="save" type="button" title="Save" aria-label="Save" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg>
+      </button>
+    </div>
+    <div class="window-tools" role="group" aria-label="Fenêtre">
+      <button id="minimize-window" type="button" title="Réduire" aria-label="Réduire">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10"/></svg>
+      </button>
+      <button id="maximize-window" type="button" title="Agrandir ou restaurer" aria-label="Agrandir ou restaurer">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9"/></svg>
+      </button>
+      <button id="close-window" type="button" title="Fermer" aria-label="Fermer">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2 2 8 8m0-8-8 8"/></svg>
+      </button>
+    </div>
+  </header>
+  <main>
+    <section id="tree-pane" aria-label="Arborescence">
+      <div class="eyebrow panel-title">ARBORESCENCE</div>
+      <div id="tree" role="tree" aria-label="Raccourcis"></div>
+    </section>
+    <section id="details" aria-label="Propriétés"></section>
+  </main>
+  <footer><span id="status" role="status">Chargement…</span><span class="hint">Glisser sur un dossier pour y ranger un raccourci.</span></footer>
+  <div id="tree-menu" role="menu" aria-label="Actions du raccourci" hidden></div>
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Confirmer</h2>
+    <p id="confirm-message"></p>
+    <form method="dialog" class="dialog-actions">
+      <button value="cancel" autofocus>Annuler</button>
+      <button id="confirm-action" value="confirm">Confirmer</button>
+    </form>
+  </dialog>
+  <script type="module" src="/editor.js"></script>
+</body>
+</html>

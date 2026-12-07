@@ -11,10 +11,18 @@ import (
 //go:embed examples/ttysrc.yaml
 var example []byte
 
+var version = "dev" // Set from the release tag by GoReleaser.
+
 func main() {
 	rc := flag.String("config", "", "YAML configuration path")
+	editor := flag.Bool("editor", false, "open the bookmark editor at startup")
 	check := flag.Bool("check", false, "validate configuration and exit")
+	showVersion := flag.Bool("version", false, "print the build version and exit")
 	flag.Parse()
+	if *showVersion {
+		fmt.Println(version)
+		return
+	}
 	home, err := os.UserHomeDir()
 	if err != nil {
 		fail(err)
@@ -33,7 +41,7 @@ func main() {
 	if err := seedConfig(path); err != nil {
 		fail(err)
 	}
-	if err := runTray(path); err != nil {
+	if err := runTray(path, *editor); err != nil {
 		fail(err)
 	}
 }

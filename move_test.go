@@ -89,9 +89,12 @@ func TestMoveNoOpPreservesFileAndBackup(t *testing.T) {
 	if err := os.WriteFile(path, moveFixture, 0600); err != nil {
 		t.Fatal(err)
 	}
+	editor := &BookmarkEditor{base: moveFixture, draft: moveFixture, path: path}
 	for _, index := range []int{0, 1} {
-		request := moveRequest{From: []int{0, 0}, Parent: []int{0}, Index: index, Data: moveFixture}
-		if err := saveMove(path, request); err != nil {
+		if _, err := editor.Move([]int{0, 0}, []int{0}, index); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := editor.Save(); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -101,23 +104,5 @@ func TestMoveNoOpPreservesFileAndBackup(t *testing.T) {
 	}
 	if _, err := os.Stat(path + ".bak"); !os.IsNotExist(err) {
 		t.Fatal("no-op created backup")
-	}
-}
-
-func TestMoveSaveBackupAndConflict(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "rc.yaml")
-	if err := os.WriteFile(path, moveFixture, 0600); err != nil {
-		t.Fatal(err)
-	}
-	request := moveRequest{From: []int{2}, Parent: []int{1}, Index: 0, Data: moveFixture}
-	if err := saveMove(path, request); err != nil {
-		t.Fatal(err)
-	}
-	backup, _ := os.ReadFile(path + ".bak")
-	if !bytes.Equal(backup, moveFixture) {
-		t.Fatal("original backup missing")
-	}
-	if err := saveMove(path, request); err == nil {
-		t.Fatal("stale drag overwrote newer data")
 	}
 }

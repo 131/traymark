@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 
 	"gopkg.in/yaml.v3"
 )
@@ -14,19 +15,6 @@ type editRequest struct {
 	Path   []int
 	Action string
 	Data   []byte
-}
-
-type menuEditor struct {
-	owner                  uintptr
-	openMenus              map[uintptr]bool
-	filter, filterCallback uintptr
-	root                   uintptr
-	context                bool
-	data                   []byte
-	pending                *editRequest
-	drag                   *menuDrag
-	move                   *moveRequest
-	reopen                 *styledMenu
 }
 
 type editValues struct {
@@ -81,41 +69,57 @@ func removeMappingValue(node *yaml.Node, key string) {
 }
 
 func editedConfig(request editRequest, values editValues) ([]byte, error) {
-	config, err := ParseConfig(request.Data)
+	config, err := parseConfig(request.Data, true)
 	if err != nil {
 		return nil, err
 	}
-	entry, err := entryAt(config, request.Path)
-	if err != nil {
-		return nil, err
-	}
-	if entry.Separator {
-		return nil, errors.New("Un séparateur ne peut pas être modifié.")
+	var entry Entry
+	if len(request.Path) == 0 {
+		if request.Action != "folder" && request.Action != "item" {
+			return nil, errors.New("Aucune entrée sélectionnée.")
+		}
+	} else {
+		entry, err = entryAt(config, request.Path)
+		if err != nil {
+			return nil, err
+		}
+		if entry.Separator && request.Action != "delete" && request.Action != "duplicate" {
+			return nil, errors.New("Un séparateur ne peut pas être modifié.")
+		}
 	}
 	var document yaml.Node
 	if err := yaml.Unmarshal(request.Data, &document); err != nil {
 		return nil, err
 	}
-	sequence := mappingValue(document.Content[0], "menu")
+	root := document.Content[0]
+	parent := request.Path
+	if len(parent) > 0 {
+		parent = parent[:len(parent)-1]
+	}
+	sequence, err := yamlChildren(root, parent)
+	if err != nil {
+		return nil, err
+	}
 	var selected *yaml.Node
-	for i, index := range request.Path {
-		if sequence == nil || sequence.Kind != yaml.SequenceNode {
-			return nil, errors.New("Les alias YAML doivent être édités dans le fichier.")
-		}
-		selected = sequence.Content[index]
+	if len(request.Path) > 0 {
+		selected = sequence.Content[request.Path[len(request.Path)-1]]
 		if selected.Kind != yaml.MappingNode || selected.Anchor != "" {
 			return nil, errors.New("Les alias YAML doivent être édités dans le fichier.")
-		}
-		if i < len(request.Path)-1 {
-			sequence = mappingValue(selected, "items")
-			if sequence == nil || sequence.Kind != yaml.SequenceNode {
-				return nil, errors.New("Dossier YAML non modifiable.")
-			}
 		}
 	}
 	switch request.Action {
 	case "rename":
 		setMappingValue(selected, "label", values.Label)
+	case "duplicate":
+		copy, err := duplicateNode(selected)
+		if err != nil {
+			return nil, err
+		}
+		if !entry.Separator {
+			setMappingValue(copy, "label", entry.Label+" (copie)")
+		}
+		index := request.Path[len(request.Path)-1]
+		insertYAMLChild(sequence, index+1, copy)
 	case "delete":
 		index := request.Path[len(request.Path)-1]
 		sequence.Content = append(sequence.Content[:index], sequence.Content[index+1:]...)
@@ -126,10 +130,10 @@ func editedConfig(request editRequest, values editValues) ([]byte, error) {
 		}
 	case "folder", "item":
 		if entry.Items != nil {
-			sequence = mappingValue(selected, "items")
-		}
-		if sequence == nil || sequence.Kind != yaml.SequenceNode {
-			return nil, errors.New("Dossier YAML non modifiable.")
+			sequence, err = yamlChildren(root, request.Path)
+			if err != nil {
+				return nil, err
+			}
 		}
 		created := &yaml.Node{Kind: yaml.MappingNode, Tag: "!!map"}
 		setMappingValue(created, "label", values.Label)
@@ -138,23 +142,41 @@ func editedConfig(request editRequest, values editValues) ([]byte, error) {
 		} else {
 			setTarget(created, values)
 		}
-		sequence.Content = append(sequence.Content, created)
-		if len(sequence.Content) == 1 {
-			sequence.Style &^= yaml.FlowStyle
-		}
+		insertYAMLChild(sequence, len(sequence.Content), created)
 	default:
 		return nil, errors.New("Action inconnue.")
 	}
+	return encodeDraft(&document)
+}
+
+func encodeDraft(document *yaml.Node) ([]byte, error) {
 	var output bytes.Buffer
 	encoder := yaml.NewEncoder(&output)
 	encoder.SetIndent(2)
-	if err := encoder.Encode(&document); err != nil {
+	if err := encoder.Encode(document); err != nil {
 		return nil, err
 	}
-	if _, err := ParseConfig(output.Bytes()); err != nil {
+	if _, err := parseConfig(output.Bytes(), true); err != nil {
 		return nil, err
 	}
 	return output.Bytes(), nil
+}
+
+// Copying anchors could redirect aliases elsewhere in the document.
+func duplicateNode(node *yaml.Node) (*yaml.Node, error) {
+	if node.Anchor != "" || node.Kind == yaml.AliasNode {
+		return nil, errors.New("Les ancres et alias YAML doivent être dupliqués dans le fichier.")
+	}
+	copy := *node
+	copy.Content = slices.Clone(node.Content)
+	for i, child := range node.Content {
+		cloned, err := duplicateNode(child)
+		if err != nil {
+			return nil, err
+		}
+		copy.Content[i] = cloned
+	}
+	return &copy, nil
 }
 
 func setTarget(node *yaml.Node, values editValues) {
@@ -171,14 +193,6 @@ func setTarget(node *yaml.Node, values editValues) {
 		removeMappingValue(node, "dir")
 		setMappingValue(node, "open", values.Open)
 	}
-}
-
-func saveEdit(path string, request editRequest, values editValues) error {
-	updated, err := editedConfig(request, values)
-	if err != nil {
-		return err
-	}
-	return writeConfig(path, request.Data, updated)
 }
 
 func writeConfig(path string, original, updated []byte) error {

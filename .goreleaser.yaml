@@ -8,8 +8,8 @@ builds:
     goos: [windows]
     goarch: [amd64]
     env: [CGO_ENABLED=0]
-    flags: [-trimpath]
-    ldflags: ['-H windowsgui -s -w']
+    flags: [-trimpath, '-tags=production']
+    ldflags: ['-H windowsgui -s -w -X main.version={{ .Tag }}']
     hooks:
       post: .gh-actions/sign-binaries/sign {{ .Path }}
 

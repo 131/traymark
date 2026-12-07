@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bytes"
 	"errors"
 	"slices"
 
@@ -13,23 +12,6 @@ type moveRequest struct {
 	Parent []int
 	Index  int
 	Data   []byte
-}
-
-type styledMenu struct {
-	handle uintptr
-	data   []byte
-}
-
-// menuDrag holds an internal move only while the native menu tracks the mouse.
-type menuDrag struct {
-	from   []int
-	config *Config
-	mark   dropMark
-}
-
-type dropMark struct {
-	window              uintptr
-	x, y, width, height int32
 }
 
 func childEntries(config *Config, parent []int) ([]Entry, error) {
@@ -88,7 +70,7 @@ func yamlChildren(root *yaml.Node, parent []int) (*yaml.Node, error) {
 }
 
 func movedConfig(request moveRequest) ([]byte, error) {
-	config, err := ParseConfig(request.Data)
+	config, err := parseConfig(request.Data, true)
 	if err != nil {
 		return nil, err
 	}
@@ -122,28 +104,13 @@ func movedConfig(request moveRequest) ([]byte, error) {
 	if source == destination && fromIndex < index {
 		index--
 	}
-	destination.Content = append(destination.Content, nil)
-	if len(destination.Content) == 1 {
-		destination.Style &^= yaml.FlowStyle
-	}
-	copy(destination.Content[index+1:], destination.Content[index:])
-	destination.Content[index] = node
-	var output bytes.Buffer
-	encoder := yaml.NewEncoder(&output)
-	encoder.SetIndent(2)
-	if err := encoder.Encode(&document); err != nil {
-		return nil, err
-	}
-	if _, err := ParseConfig(output.Bytes()); err != nil {
-		return nil, err
-	}
-	return output.Bytes(), nil
+	insertYAMLChild(destination, index, node)
+	return encodeDraft(&document)
 }
 
-func saveMove(path string, request moveRequest) error {
-	updated, err := movedConfig(request)
-	if err != nil {
-		return err
+func insertYAMLChild(sequence *yaml.Node, index int, node *yaml.Node) {
+	if len(sequence.Content) == 0 {
+		sequence.Style &^= yaml.FlowStyle
 	}
-	return writeConfig(path, request.Data, updated)
+	sequence.Content = slices.Insert(sequence.Content, index, node)
 }

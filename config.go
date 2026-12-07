@@ -36,6 +36,10 @@ func LoadConfig(path string) (*Config, error) {
 }
 
 func ParseConfig(data []byte) (*Config, error) {
+	return parseConfig(data, false)
+}
+
+func parseConfig(data []byte, draft bool) (*Config, error) {
 	decoder := yaml.NewDecoder(bytes.NewReader(data))
 	decoder.KnownFields(true)
 	var config Config
@@ -49,13 +53,13 @@ func ParseConfig(data []byte) (*Config, error) {
 	if config.Menu == nil {
 		return nil, errors.New("menu must be a list")
 	}
-	if err := validateEntries(config.Menu, "menu"); err != nil {
+	if err := validateEntries(config.Menu, "menu", draft); err != nil {
 		return nil, err
 	}
 	return &config, nil
 }
 
-func validateEntries(entries []Entry, parent string) error {
+func validateEntries(entries []Entry, parent string, draft bool) error {
 	for i, entry := range entries {
 		path := fmt.Sprintf("%s[%d]", parent, i+1)
 		count := 0
@@ -64,7 +68,7 @@ func validateEntries(entries []Entry, parent string) error {
 				count++
 			}
 		}
-		if count != 1 {
+		if count != 1 && !(draft && count == 0) {
 			return fmt.Errorf("%s: choose exactly one of items, run, open, separator", path)
 		}
 		if entry.Separator {
@@ -86,7 +90,7 @@ func validateEntries(entries []Entry, parent string) error {
 			return fmt.Errorf("%s: run requires an executable", path)
 		}
 		if entry.Items != nil {
-			if err := validateEntries(entry.Items, path+".items"); err != nil {
+			if err := validateEntries(entry.Items, path+".items", draft); err != nil {
 				return err
 			}
 		}

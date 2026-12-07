@@ -4,11 +4,13 @@ import (
 	"crypto/sha256"
 	_ "embed"
 	"fmt"
-	"os"
+	"net/http"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
 )
 
 //go:embed assets/icon.png
@@ -20,39 +22,51 @@ type Tray struct {
 	path   string
 	ready  bool
 	images map[string][]byte
-	data   []byte
-	editor menuEditor
+	window *application.WebviewWindow
 }
 
-func runTray(path string) error {
+func runTray(path string, showEditor bool) error {
 	t := &Tray{path: path}
+	store := &BookmarkEditor{path: path, onSave: func() { application.InvokeAsync(t.reload) }}
+	assets := http.NewServeMux()
+	assets.Handle("/", application.BundledAssetFileServer(editorAssets))
+	assets.HandleFunc("GET /ttytray-icon.png", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "image/png")
+		_, _ = w.Write(icon)
+	})
 	t.app = application.New(application.Options{
 		Name: "ttytray",
 		Icon: icon,
 		SingleInstance: &application.SingleInstanceOptions{
 			UniqueID: fmt.Sprintf("131.ttys-bookmarks-%x", sha256.Sum256([]byte(path))),
-			OnSecondInstanceLaunch: func(application.SecondInstanceData) {
-				application.InvokeAsync(t.reload)
+			OnSecondInstanceLaunch: func(data application.SecondInstanceData) {
+				application.InvokeAsync(func() {
+					t.reload()
+					if slices.Contains(data.Args, "-editor") || slices.Contains(data.Args, "--editor") {
+						t.showEditor()
+					}
+				})
 			},
 		},
-		Windows: editorWindowsOptions(t),
-		Linux:   application.LinuxOptions{DisableQuitOnLastWindowClosed: true},
-		Mac:     application.MacOptions{ActivationPolicy: application.ActivationPolicyAccessory},
+		Assets:   application.AssetOptions{Handler: assets},
+		Services: []application.Service{application.NewService(store)},
+		Windows:  application.WindowsOptions{DisableQuitOnLastWindowClosed: true},
+		Linux:    application.LinuxOptions{DisableQuitOnLastWindowClosed: true},
+		Mac:      application.MacOptions{ActivationPolicy: application.ActivationPolicyAccessory},
 	})
 	t.icon = t.app.SystemTray.New().SetIcon(icon)
 	t.icon.SetTooltip("ttytray")
-	t.icon.OnClick(t.icon.ShowMenu)
+	t.icon.OnClick(t.icon.ShowMenu).OnRightClick(t.icon.ShowMenu)
 	t.reload()
+	if showEditor {
+		t.showEditor()
+	}
 	return t.app.Run()
 }
 
 // Replace the menu only after the entire file has passed validation.
 func (t *Tray) reload() {
-	data, err := os.ReadFile(t.path)
-	var config *Config
-	if err == nil {
-		config, err = ParseConfig(data)
-	}
+	config, err := LoadConfig(t.path)
 	if err != nil {
 		if !t.ready {
 			menu := t.app.Menu.New()
@@ -69,7 +83,6 @@ func (t *Tray) reload() {
 	menu.AddSeparator()
 	t.controls(menu)
 	t.icon.SetMenu(menu)
-	t.data = data
 	t.ready = true
 }
 
@@ -96,13 +109,30 @@ func (t *Tray) entries(menu *application.Menu, entries []Entry) {
 
 func (t *Tray) controls(menu *application.Menu) {
 	menu.Add("Modifier la configuration…").SetBitmap(catalogueIcon("settings")).OnClick(func(*application.Context) {
-		if err := openTarget(t.path); err != nil {
-			t.showError(err)
-		}
+		t.showEditor()
 	})
 	menu.Add("Recharger").SetBitmap(catalogueIcon("reload")).OnClick(func(*application.Context) { t.reload() })
 	menu.AddSeparator()
 	menu.Add("Quitter").SetBitmap(catalogueIcon("quit")).OnClick(func(*application.Context) { t.app.Quit() })
+}
+
+func (t *Tray) showEditor() {
+	if t.window == nil {
+		t.window = t.app.Window.NewWithOptions(application.WebviewWindowOptions{
+			Name: "bookmarks", Title: "ttytray — Raccourcis", URL: "/",
+			Width: 900, Height: 650, MinWidth: 640, MinHeight: 460, Frameless: true,
+		})
+		t.window.RegisterHook(events.Common.WindowClosing, func(event *application.WindowEvent) {
+			// Hiding keeps the unsaved draft available when reopened from the tray.
+			event.Cancel()
+			t.window.Hide()
+		})
+	}
+	if t.window.IsMinimised() {
+		t.window.UnMinimise()
+	}
+	t.window.Show()
+	t.window.Focus()
 }
 
 func (t *Tray) showError(err error) {

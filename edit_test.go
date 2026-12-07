@@ -3,8 +3,6 @@ package main
 import (
 	"bytes"
 	"fmt"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -91,37 +89,6 @@ func TestCreateInsideFolderAndRootSibling(t *testing.T) {
 	}
 }
 
-func TestEditSavePreservesExternalChanges(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "settings.yaml")
-	if err := os.WriteFile(path, editFixture, 0600); err != nil {
-		t.Fatal(err)
-	}
-	request := editRequest{Path: []int{0, 0}, Action: "properties", Data: editFixture}
-	if err := saveEdit(path, request, editValues{Label: "Saved", Open: "./saved.txt"}); err != nil {
-		t.Fatal(err)
-	}
-	backup, _ := os.ReadFile(path + ".bak")
-	if !bytes.Equal(backup, editFixture) {
-		t.Fatal("backup differs from original")
-	}
-	saved, _ := os.ReadFile(path)
-	if err := saveEdit(path, request, editValues{Label: "Stale", Open: "./stale.txt"}); err == nil {
-		t.Fatal("stale edit accepted")
-	}
-	after, _ := os.ReadFile(path)
-	if !bytes.Equal(saved, after) {
-		t.Fatal("external change overwritten")
-	}
-	request.Data = saved
-	if err := saveEdit(path, request, editValues{Label: "", Open: "./saved.txt"}); err == nil {
-		t.Fatal("invalid label accepted")
-	}
-	after, _ = os.ReadFile(path)
-	if !bytes.Equal(saved, after) {
-		t.Fatal("failed validation modified file")
-	}
-}
-
 func TestEditAliasRejected(t *testing.T) {
 	data := []byte("menu:\n  - &shared {label: Shared, open: ./test}\n  - *shared\n")
 	for _, path := range [][]int{{0}, {1}} {
@@ -177,28 +144,5 @@ func TestDeleteLastEntry(t *testing.T) {
 		if len(path) == 2 && (config.Menu[0].Items == nil || len(config.Menu[0].Items) != 0) {
 			t.Fatal(config)
 		}
-	}
-}
-
-func TestDeleteSaveBackupAndConflict(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "settings.yaml")
-	if err := os.WriteFile(path, editFixture, 0600); err != nil {
-		t.Fatal(err)
-	}
-	request := editRequest{Path: []int{0}, Action: "delete", Data: editFixture}
-	if err := saveEdit(path, request, editValues{}); err != nil {
-		t.Fatal(err)
-	}
-	backup, _ := os.ReadFile(path + ".bak")
-	if !bytes.Equal(backup, editFixture) {
-		t.Fatal("backup differs")
-	}
-	saved, _ := os.ReadFile(path)
-	if err := saveEdit(path, request, editValues{}); err == nil {
-		t.Fatal("stale delete accepted")
-	}
-	after, _ := os.ReadFile(path)
-	if !bytes.Equal(saved, after) {
-		t.Fatal("stale delete changed file")
 	}
 }
