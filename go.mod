@@ -1,6 +1,6 @@
 module github.com/131/traymark
 
-// version: 0.2.4
+// version: 0.2.5
 
 go 1.26.0
 
