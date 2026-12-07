@@ -1,6 +1,6 @@
 module github.com/131/ttys-bookmarks
 
-// version: 0.2.2
+// version: 0.2.3
 
 go 1.26.0
 
