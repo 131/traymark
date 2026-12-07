@@ -20,6 +20,14 @@ jobs:
           go-version-file: go.mod
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgtk-4-dev libwebkitgtk-6.0-dev
       - run: go vet ./... && go test ./... && GOOS=windows go vet ./...
+      - name: Require SIGNING_SERVER
+        env:
+          SIGNING_SERVER: ${{ secrets.SIGNING_SERVER }}
+        run: |
+          if [ -z "$SIGNING_SERVER" ]; then
+            echo '::error::Configure SIGNING_SERVER in the production environment before publishing a release.'
+            exit 1
+          fi
       - uses: actions/checkout@v4
         with:
           repository: 131/gh-actions

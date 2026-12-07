@@ -2,3 +2,5 @@
 /ttys-bookmarks
 /*.exe
 /.ttysrc.yaml
+/dist/
+/.gh-actions/
