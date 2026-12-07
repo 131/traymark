@@ -7,23 +7,22 @@ from PIL import Image, ImageDraw
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 SIZES = (16, 20, 24, 32, 48, 64, 128, 256)
-SCALE = 16
 
 
 def icon(size):
-    # Draw in a 64-unit grid and rasterize each frame from the same artwork.
-    art = Image.new("RGBA", (64 * SCALE, 64 * SCALE))
+    # Draw at native resolution for 16 px, and supersample the larger frames.
+    scale = 1 if size == 16 else 32
+    art = Image.new("RGBA", (16 * scale, 16 * scale))
     draw = ImageDraw.Draw(art)
 
-    def box(coords):
-        return tuple(n * SCALE for n in coords)
+    def polygon(points, fill):
+        draw.polygon([(x * scale, y * scale) for x, y in points], fill=fill)
 
-    draw.rounded_rectangle(box((2, 2, 62, 62)), radius=14 * SCALE,
-                           fill="#14243B", outline="#647BA1", width=2 * SCALE)
-    draw.polygon([box(point) for point in ((19, 11), (45, 11), (45, 43),
-                                          (32, 35), (19, 43))], fill="#5FE5C2")
-    draw.rounded_rectangle(box((14, 49, 50, 54)), radius=2 * SCALE, fill="#D3E1F5")
-    return art.resize((size, size), Image.Resampling.LANCZOS)
+    polygon([(0, 3), (1, 2), (6, 2), (8, 4), (14, 4), (15, 5),
+             (15, 12), (14, 13), (1, 13), (0, 12)], "#805020")
+    polygon([(1, 3), (6, 3), (8, 5), (14, 5), (14, 7), (1, 7)], "#F3AD42")
+    polygon([(1, 7), (2, 6), (14, 6), (14, 12), (1, 12)], "#FFD068")
+    return art if size == 16 else art.resize((size, size), Image.Resampling.LANCZOS)
 
 
 frames = [icon(size) for size in SIZES]

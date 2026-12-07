@@ -1,8 +1,9 @@
 # Application icon
 
-Traymark's icon is a mint bookmark above a tray, on a navy tile.
-`icon.png` is embedded in the notification-area icon and editor;
-`icon.ico` supplies the Windows executable icon through `rsrc_windows_amd64.syso`.
+Traymark's icon is a plain folder, drawn at native 16 px for the Windows tray.
+The multi-size `icon.ico` is embedded for Windows tray selection and supplies
+the executable resource through `rsrc_windows_amd64.syso`. The 64 px `icon.png`
+is used by the editor and by the tray on other platforms.
 
 Regenerate from the project root (Python 3/Pillow and MinGW binutils):
 

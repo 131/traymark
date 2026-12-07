@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 
@@ -16,6 +17,9 @@ import (
 
 //go:embed assets/icon.png
 var icon []byte
+
+//go:embed assets/icon.ico
+var windowsTrayIcon []byte
 
 type Tray struct {
 	app         *application.App
@@ -57,7 +61,11 @@ func runTray(path string, showEditor bool) error {
 		Linux:    application.LinuxOptions{DisableQuitOnLastWindowClosed: true},
 		Mac:      application.MacOptions{ActivationPolicy: application.ActivationPolicyAccessory},
 	})
-	t.icon = t.app.SystemTray.New().SetIcon(icon)
+	trayIcon := icon
+	if runtime.GOOS == "windows" {
+		trayIcon = windowsTrayIcon // Let Windows select the native frame for the tray size.
+	}
+	t.icon = t.app.SystemTray.New().SetIcon(trayIcon)
 	t.icon.SetTooltip("Traymark")
 	t.icon.OnClick(t.showTrayMenu).OnRightClick(t.showTrayMenu)
 	t.reload()
