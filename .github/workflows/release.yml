@@ -4,20 +4,41 @@ on:
   push:
     tags:
       - 'v[0-9]+.[0-9]+.[0-9]+'
+    # A workflow update can publish an existing tag without moving it.
+    branches: [main]
+    paths: [.github/workflows/release.yml]
 
 jobs:
   release:
     runs-on: ubuntu-24.04
+    concurrency: windows-release
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Select tagged sources
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          if [[ "$GITHUB_REF_TYPE" != tag ]]; then
+            tag="v$(sed -n 's|^// version: ||p' go.mod)"
+          fi
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git checkout --detach "refs/tags/$tag"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        if: steps.version.outputs.tag != ''
         with:
           go-version-file: go.mod
       - name: Build Windows x64
+        if: steps.version.outputs.tag != ''
         env:
           CGO_ENABLED: '0'
           GOOS: windows
@@ -27,9 +48,11 @@ jobs:
           go build -ldflags='-H windowsgui' -o ttytray-windows-amd64.exe .
           sha256sum ttytray-windows-amd64.exe > SHA256SUMS.txt
       - name: Publish GitHub release
+        if: steps.version.outputs.tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" \
+          gh release create "$TAG" --verify-tag --title "$TAG" \
             --notes 'Portable Windows x64 build. No installer. See README.candidate.md for configuration.' \
             ttytray-windows-amd64.exe SHA256SUMS.txt
