@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io/fs"
 	"os"
+	"path/filepath"
 	"sync"
 
 	"gopkg.in/yaml.v3"
@@ -60,6 +61,24 @@ func unfinishedEntries(entries []Entry) int {
 
 func (e *BookmarkEditor) Open() error {
 	return openTarget(e.path)
+}
+
+// Run launches a shortcut from the applied draft, without saving it.
+func (e *BookmarkEditor) Run(path []int) error {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	cfg, err := parseConfig(e.draft, true)
+	if err != nil {
+		return err
+	}
+	entry, err := entryAt(cfg, path)
+	if err != nil {
+		return err
+	}
+	if entry.Open == "" && len(entry.Run) == 0 {
+		return errors.New("Sélectionnez un raccourci avec une cible.")
+	}
+	return launch(entry, filepath.Dir(e.path))
 }
 
 func (e *BookmarkEditor) Reload() (EditorSnapshot, error) {

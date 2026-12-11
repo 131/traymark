@@ -49,6 +49,13 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(17re
 .row.before::before { top: 0; }
 .row.after::after { bottom: 0; }
 #details form { display: grid; gap: .75rem; margin-top: .85rem; }
+.run-shortcut { justify-self: start; }
+.folder-contents { margin-top: 1rem; border-top: 1px solid var(--line); }
+.folder-contents ul { display: grid; gap: .35rem; padding: 0; list-style: none; }
+.folder-contents li { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-width: 0; }
+.folder-contents li > span, .open-subfolder { min-width: 0; overflow-wrap: anywhere; }
+.folder-contents hr { width: 100%; border: 0; border-top: 1px solid var(--line); }
+.open-subfolder { white-space: normal; text-align: left; }
 #details label { display: grid; gap: .3rem; color: var(--muted); }
 #details .property-section { border-top: 1px solid var(--line); padding-top: .75rem; }
 #details [aria-invalid="true"] { border-color: var(--error); }

@@ -34,6 +34,7 @@ function status(message, error = false) {
 
 function buttons() {
   $('apply').disabled = busy || !$('details-form');
+  for (const run of $('details').querySelectorAll('[data-runnable]')) run.disabled = busy;
   $('save').disabled = busy || !state.dirty || Boolean(state.unfinished);
   $('save').title = state.unfinished ? 'Save · Renseigner les cibles manquantes' : 'Save';
   $('reload').disabled = busy;
@@ -301,6 +302,7 @@ function details() {
     showTarget();
   }
   const path = selected;
+  if (!folder) form.append(runButton(entry, path));
   form.addEventListener('submit', ev => {
     ev.preventDefault();
     const values = { Label: name.value.trim() };
@@ -318,6 +320,65 @@ function details() {
     update('Edit', ['properties', path, values], path);
   });
   aside.append(element('p', unfinished(entry) ? 'Choisissez la cible de ce raccourci.' : type(entry)), form);
+  if (folder) aside.append(folderContents(entry, path));
+}
+
+function folderContents(entry, path) {
+  const section = element('section', '', 'folder-contents');
+  section.append(element('h3', 'Contenu du dossier'));
+  if (!entry.Items.length) {
+    section.append(element('p', 'Ce dossier est vide.'));
+    return section;
+  }
+  const list = element('ul');
+  entry.Items.forEach((child, index) => {
+    const row = element('li');
+    const childPath = [...path, index];
+    if (child.Separator) {
+      row.append(element('hr'));
+    } else if (child.Items) {
+      const folder = element('button', `📁 ${child.Label}`, 'open-subfolder');
+      folder.type = 'button';
+      folder.onclick = () => {
+        if (collapsed.delete(key(path))) render();
+        select(childPath);
+        selectedRow()?.el.scrollIntoView({ block: 'nearest' });
+      };
+      row.append(folder);
+    } else {
+      row.append(element('span', child.Label), runButton(child, childPath));
+    }
+    list.append(row);
+  });
+  section.append(list);
+  return section;
+}
+
+function runButton(entry, path) {
+  const run = element('button', 'Run', 'run-shortcut');
+  run.type = 'button';
+  run.setAttribute('aria-label', `Run : ${entry.Label}`);
+  run.title = unfinished(entry) ? 'Ce raccourci n’a pas de cible.' : 'Lancer la cible du brouillon.';
+  run.disabled = unfinished(entry);
+  if (!run.disabled) run.dataset.runnable = '';
+  run.onclick = () => runShortcut(path);
+  return run;
+}
+
+async function runShortcut(path) {
+  if (busy) return;
+  busy = true;
+  buttons();
+  try {
+    await call('Run', path);
+    status('Raccourci lancé.');
+  } catch (error) {
+    status(error.message || String(error), true);
+  } finally {
+    busy = false;
+    buttons();
+    if (folderFocusPending) revealFolder();
+  }
 }
 
 async function createNode(action, label) {

@@ -47,7 +47,10 @@ fixtures; do not execute a genuine SSH bookmark to validate the editor.
 2. Select a folder. Create an immediate child folder and shortcut from the
    keyboard or context menu. Rename inline, fill a target, and click Apply.
    Verify that Save is blocked while a shortcut has no target. Confirm that
-   clicking Apply does not yet change the file or tray.
+   clicking Apply does not yet change the file or tray. In the folder’s
+   properties, check that the list shows only its direct entries, in menu order.
+   Run a fixture shortcut from the list and verify the folder stays selected
+   and the YAML stays unchanged. Open a subfolder from the list.
 3. Move a child to another folder and reorder siblings; cancel a drag and
    try dropping a folder into its own subtree. Duplicate a subtree, copy it
    to a different folder, and cancel then confirm deletion of the duplicate.

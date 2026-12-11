@@ -44,11 +44,15 @@ internal tree moves only, not file or URL drops from other apps.
 
 ## Properties
 
-Folders expose only their name. Shortcuts expose a name and either a file/URL
-or a command. For a command, enter the program and its arguments in one field;
-Tab moves directly to the optional working directory. Quote paths or arguments
-that contain spaces. Double quotes follow Windows backslash rules, and an
-argument may start with a single-quoted literal. The editor parses the text into
+A folder’s properties show its name and the immediate entries in menu order.
+Use **Run** beside a shortcut to launch it without leaving the folder. Select a
+subfolder in the list to see its contents; shortcuts without a target cannot run.
+
+Shortcuts expose a name and either a file/URL or a command. For a command,
+enter the program and its arguments in one field; Tab moves directly to the
+optional working directory. Quote paths or arguments that contain spaces. Double
+quotes follow Windows backslash rules, and an argument may start with a
+single-quoted literal. The editor parses the text into
 an argument list on Apply; it does not invoke a shell, expand variables, or
 change the YAML schema. Unbalanced quotes block Apply. Switching kind removes
 fields incompatible with the new kind.
@@ -63,6 +67,7 @@ form changes you want to keep.
 | Control | Reads or changes | Does not do |
 | --- | --- | --- |
 | **Open** | Open the saved YAML through its system file association. | Does not apply, save, or discard the draft. |
+| **Run** | Launch a shortcut from the applied draft, using the same launcher as the tray. Available only for shortcuts with a target. | Does not apply form edits, write the file, or refresh the native tray. |
 | **Apply** | Update the draft with the selected entry's properties. | Does not write the file or refresh the native tray. |
 | **Reload** in the editor | Read and strictly validate the file on disk. Ask before replacing a dirty draft. | Does not refresh the native tray; use **Recharger** there when needed. |
 | **Save** | Strictly validate and persist an altered draft, then schedule a tray reload. | Does not write an incomplete shortcut or override a detected external change. |
@@ -90,6 +95,7 @@ webview. Only the configured file can be opened or saved by the service.
 | --- | --- |
 | `Open()` | Open the configured file without touching state. |
 | `TakeFolderFocus()` | Consume a queued Windows tray request and return its resolved draft path, if any. |
+| `Run(path)` | Launch a complete shortcut from the current draft, without changing it. |
 | `Reload()` | Reset base and draft to the saved file after strict validation. |
 | `Edit(action, path, values)` | Change a node with `properties`, `rename`, `folder`, `item`, `duplicate`, or `delete`. |
 | `Move(from, parent, index)` | Move one node to a child sequence. Index is an insertion slot before removing the source. |

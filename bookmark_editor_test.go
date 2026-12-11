@@ -151,3 +151,48 @@ func TestBookmarkEditorCreatesUnfinishedShortcut(t *testing.T) {
 		t.Fatal(saved, err)
 	}
 }
+
+func TestBookmarkEditorRunUsesDraft(t *testing.T) {
+	initial := []byte(`menu:
+  - label: Folder
+    items:
+      - label: Command
+        run: [./missing-command.exe]
+      - separator: true
+`)
+	path := filepath.Join(t.TempDir(), "bookmarks.yaml")
+	if err := os.WriteFile(path, initial, 0600); err != nil {
+		t.Fatal(err)
+	}
+	editor := &BookmarkEditor{path: path, onSave: func() { t.Fatal("Run must not save") }}
+	if _, err := editor.Reload(); err != nil {
+		t.Fatal(err)
+	}
+	if err := editor.Run([]int{0, 0}); err == nil {
+		t.Fatal("missing executable did not report a launch error")
+	}
+	executable, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := editor.Edit("properties", []int{0, 0}, editValues{
+		Label: "Command", Run: []string{executable, "-test.run=^$"}, Dir: ".",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := editor.Edit("item", []int{0}, editValues{Label: "Unfinished"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, invalid := range [][]int{nil, {0}, {0, 1}, {0, 2}, {0, 3}} {
+		if err := editor.Run(invalid); err == nil {
+			t.Fatalf("launched non-runnable path %v", invalid)
+		}
+	}
+	draft := bytes.Clone(editor.draft)
+	if err := editor.Run([]int{0, 0}); err != nil {
+		t.Fatal(err)
+	}
+	if disk, err := os.ReadFile(path); err != nil || !bytes.Equal(disk, initial) || !bytes.Equal(editor.draft, draft) {
+		t.Fatal("Run changed the configuration", err)
+	}
+}
